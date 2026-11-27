@@ -1,0 +1,116 @@
+<main class="report-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Reporte de ventas del día</h1>
+      <p class="subtitle">Consulta el desempeño de las ventas por fecha.</p>
+    </div>
+
+    <form class="date-filter" (ngSubmit)="consultar()">
+      <label for="fecha-reporte">Fecha</label>
+      <input
+        id="fecha-reporte"
+        name="fecha"
+        type="date"
+        [(ngModel)]="fechaSeleccionada"
+        (ngModelChange)="alCambiarFecha($event)"
+      />
+      <button type="submit" [disabled]="cargando()">Consultar</button>
+    </form>
+  </header>
+
+  @if (cargando()) {
+    <p class="notice" role="status">Cargando el reporte…</p>
+  } @else if (error()) {
+    <section class="notice error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="consultar()">Reintentar</button>
+    </section>
+  } @else if (reporte(); as datos) {
+    <section class="summary" aria-label="Resumen de ventas">
+      <article class="summary-card">
+        <span>Total vendido</span>
+        <strong>{{ datos.totalVendido | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Número de pedidos</span>
+        <strong>{{ datos.totalPedidos }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>Ticket promedio</span>
+        <strong>{{ datos.ticketPromedio | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </article>
+    </section>
+
+    @if (esDiaSinPedidos(datos)) {
+      <p class="notice empty-day">No hay pedidos ni ventas para esta fecha.</p>
+    }
+
+    <section class="report-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Productos</p>
+            <h2>Top 5 de platos</h2>
+          </div>
+        </div>
+
+        @if (datos.topPlatos.length > 0) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Plato</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (plato of datos.topPlatos; track plato.plato) {
+                  <tr>
+                    <td>{{ plato.plato }}</td>
+                    <td>{{ plato.cantidad }}</td>
+                    <td>{{ plato.total | currency:'MXN':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty-message">No hay ventas de platos para esta fecha.</p>
+        }
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Pedidos</p>
+            <h2>Ventas por estado</h2>
+          </div>
+        </div>
+
+        @if (datos.porEstado.length > 0) {
+          <ul class="state-list">
+            @for (item of datos.porEstado; track item.estado) {
+              <li class="state-item">
+                <div class="state-label">
+                  <span>{{ item.estado }}</span>
+                  <strong>{{ item.cantidad }}</strong>
+                </div>
+                <div
+                  class="bar-track"
+                  role="img"
+                  [attr.aria-label]="item.cantidad + ' pedidos en estado ' + item.estado"
+                >
+                  <span class="bar-fill" [style.width.%]="anchoBarra(item)"></span>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-message">No hay pedidos por estado para esta fecha.</p>
+        }
+      </article>
+    </section>
+  }
+</main>

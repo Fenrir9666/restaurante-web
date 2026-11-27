@@ -1,0 +1,19 @@
+.producto{
+    background-color: #f2f2f2;
+    padding: 10px;
+    margin-bottom: 10px;
+    
+}
+
+.producto h2{
+     background-color: #d38686;
+    margin: 0;
+    font-size: 18px;
+     margin-bottom: 10px;
+}
+
+.producto p{
+    margin: 0;
+    font-size: 14px;
+    color: #27cd53;
+}

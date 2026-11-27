@@ -1,0 +1,20 @@
+<h1>Categorías del Restarante </h1>
+
+<section class="menu">
+
+  @for (c of categorias(); track c.id) {
+
+    <article class="categoria">
+
+      <h2>{{ c.nombre }}</h2>
+
+    
+    </article>
+
+  } @empty {
+
+    <p>Cargando el menú…</p>
+
+  }
+
+</section>

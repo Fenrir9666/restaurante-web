@@ -1,0 +1,28 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { MenuApi } from '../services/menu-api';
+import { PedidoApi } from '../services/pedido-api';
+import { Pedido } from './pedido';
+
+describe('Pedido', () => {
+  let component: Pedido;
+  let fixture: ComponentFixture<Pedido>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Pedido],
+      providers: [
+        { provide: MenuApi, useValue: { platos: () => of([]) } },
+        { provide: PedidoApi, useValue: { listar: () => of([]) } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Pedido);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

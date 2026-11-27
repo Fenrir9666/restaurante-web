@@ -1,0 +1,49 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { PedidoApi } from './pedido-api';
+
+describe('PedidoApi', () => {
+  let api: PedidoApi;
+  let httpTesting: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    api = TestBed.inject(PedidoApi);
+    httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpTesting.verify());
+
+  it('uses the backend list, create, and state-change routes and DTO fields', () => {
+    api.listar('2026-11-27').subscribe();
+    const listRequest = httpTesting.expectOne(
+      'http://localhost:5007/pedidos?fecha=2026-11-27',
+    );
+    expect(listRequest.request.method).toBe('GET');
+    listRequest.flush([]);
+
+    const pedido = {
+      mesaId: 12,
+      items: [{ platoId: 4, cantidad: 2 }],
+    };
+    api.crear(pedido).subscribe();
+    const createRequest = httpTesting.expectOne('http://localhost:5007/pedidos');
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual(pedido);
+    createRequest.flush({});
+
+    api.cambiarEstado(9, 'EnPreparacion').subscribe();
+    const stateRequest = httpTesting.expectOne(
+      'http://localhost:5007/pedidos/9/estado',
+    );
+    expect(stateRequest.request.method).toBe('PATCH');
+    expect(stateRequest.request.body).toEqual({ estado: 'EnPreparacion' });
+    stateRequest.flush({});
+  });
+});

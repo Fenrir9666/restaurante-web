@@ -1,0 +1,207 @@
+<main class="pedido-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Restaurante ITQ</p>
+      <h1>Gestión de pedidos</h1>
+      <p class="subtitle">Registra pedidos y consulta su avance durante el día.</p>
+    </div>
+    <form class="date-filter" (ngSubmit)="cambiarFecha(fechaSeleccionada)">
+      <label for="fecha-pedidos">Pedidos del día</label>
+      <input
+        id="fecha-pedidos"
+        name="fecha"
+        type="date"
+        [(ngModel)]="fechaSeleccionada"
+      />
+      <button type="submit" [disabled]="cargandoPedidos()">Consultar</button>
+    </form>
+  </header>
+
+  @if (errorAccion()) {
+    <p class="notice error" role="alert">{{ errorAccion() }}</p>
+  } @else if (exito()) {
+    <p class="notice success" role="status">{{ exito() }}</p>
+  }
+
+  <section class="panel create-panel" aria-labelledby="create-heading">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Nuevo</p>
+        <h2 id="create-heading">Registrar pedido</h2>
+      </div>
+    </div>
+
+    @if (errorPlatos()) {
+      <div class="notice error" role="alert">
+        <p>{{ errorPlatos() }}</p>
+        <button type="button" class="secondary-button" (click)="cargarPlatos()">
+          Reintentar menú
+        </button>
+      </div>
+    } @else if (cargandoPlatos()) {
+      <p class="notice" role="status">Cargando menú…</p>
+    } @else if (platosDisponibles().length === 0) {
+      <p class="notice">No hay platos disponibles para agregar.</p>
+    } @else {
+      <form class="order-form" (ngSubmit)="registrarPedido()">
+        <div class="field mesa-field">
+          <label for="mesa-id">Número de mesa</label>
+          <input
+            id="mesa-id"
+            name="mesaId"
+            type="number"
+            min="1"
+            step="1"
+            [ngModel]="mesaId"
+            (ngModelChange)="mesaId = $event === null || $event === '' ? null : +$event"
+            required
+          />
+        </div>
+
+        <div class="items-heading">
+          <h3>Platos</h3>
+          <button type="button" class="secondary-button" (click)="agregarLinea()">
+            Agregar plato
+          </button>
+        </div>
+
+        @for (linea of lineas(); track $index) {
+          <div class="order-line">
+            <div class="field dish-field">
+              <label [for]="'plato-' + $index">Plato</label>
+              <select
+                [id]="'plato-' + $index"
+                [name]="'plato-' + $index"
+                [ngModel]="linea.platoId"
+                (ngModelChange)="actualizarPlato($index, $event)"
+                required
+              >
+                <option [ngValue]="null">Selecciona un plato</option>
+                @for (plato of platosDisponibles(); track plato.id) {
+                  <option [ngValue]="plato.id">{{ plato.nombre }} — {{ plato.precio | currency:'MXN':'symbol':'1.2-2' }}</option>
+                }
+              </select>
+            </div>
+            <div class="field quantity-field">
+              <label [for]="'cantidad-' + $index">Cantidad</label>
+              <input
+                [id]="'cantidad-' + $index"
+                [name]="'cantidad-' + $index"
+                type="number"
+                min="1"
+                step="1"
+                [ngModel]="linea.cantidad"
+                (ngModelChange)="actualizarCantidad($index, $event)"
+                required
+              />
+            </div>
+            <button
+              type="button"
+              class="remove-button"
+              [disabled]="lineas().length === 1"
+              [attr.aria-label]="'Quitar plato ' + ($index + 1)"
+              (click)="quitarLinea($index)"
+            >
+              Quitar
+            </button>
+          </div>
+        }
+
+        <div class="order-summary">
+          <h3>Resumen</h3>
+          @if (resumen().length === 0) {
+            <p class="empty-message">Selecciona platos para ver el subtotal.</p>
+          } @else {
+            <ul>
+              @for (linea of resumen(); track linea.indice) {
+                <li>
+                  <span>{{ linea.cantidad }} × {{ linea.plato.nombre }}</span>
+                  <strong>{{ linea.subtotal | currency:'MXN':'symbol':'1.2-2' }}</strong>
+                </li>
+              }
+            </ul>
+          }
+          <div class="total-row">
+            <span>Total</span>
+            <strong>{{ total() | currency:'MXN':'symbol':'1.2-2' }}</strong>
+          </div>
+        </div>
+
+        <button class="primary-button" type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Registrando…' : 'Registrar Pedido' }}
+        </button>
+      </form>
+    }
+  </section>
+
+  <section class="panel orders-panel" aria-labelledby="orders-heading">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Seguimiento</p>
+        <h2 id="orders-heading">Pedidos existentes</h2>
+      </div>
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="cargandoPedidos()"
+        (click)="cargarPedidos()"
+      >
+        Actualizar
+      </button>
+    </div>
+
+    @if (errorPedidos()) {
+      <p class="notice error" role="alert">{{ errorPedidos() }}</p>
+    } @else if (cargandoPedidos()) {
+      <p class="notice" role="status">Cargando pedidos…</p>
+    } @else if (pedidos().length === 0) {
+      <p class="empty-message">No hay pedidos para esta fecha.</p>
+    } @else {
+      <div class="orders-list">
+        @for (pedido of pedidos(); track pedidoTrackBy($index, pedido)) {
+          <article class="order-card">
+            <div class="order-card-header">
+              <div>
+                <p class="eyebrow">Pedido #{{ pedido.id }}</p>
+                <h3>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</h3>
+                <p class="order-date">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
+              </div>
+              <div class="order-status">
+                <span [class]="'status-badge status-' + pedido.estado.toLowerCase()">
+                  {{ pedido.estado }}
+                </span>
+                <label class="sr-only" [for]="'estado-' + pedido.id">
+                  Cambiar estado del pedido {{ pedido.id }}
+                </label>
+                <select
+                  [id]="'estado-' + pedido.id"
+                  [name]="'estado-' + pedido.id"
+                  [ngModel]="pedido.estado"
+                  (ngModelChange)="cambiarEstado(pedido, $event)"
+                  [disabled]="actualizandoId() !== null"
+                >
+                  @for (estado of estados; track estado) {
+                    <option [ngValue]="estado">{{ estado }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <ul class="detail-list">
+              @for (detalle of pedido.detalles; track detalle.id) {
+                <li>
+                  <span>{{ detalle.cantidad }} × {{ detalle.plato }}</span>
+                  <span>{{ detalle.subtotal | currency:'MXN':'symbol':'1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+            <div class="order-total">
+              <span>Total</span>
+              <strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>
