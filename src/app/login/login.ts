@@ -1,9 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { hasRole, storeToken } from '../services/auth-session';
+import { Auth } from '../services/auth';
 
 interface LoginCredentials {
   correo: string;
@@ -17,7 +17,7 @@ interface LoginCredentials {
   templateUrl: './login.html',
 })
 export class Login {
-  private readonly http = inject(HttpClient);
+  private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
   credenciales: LoginCredentials = { correo: '', password: '' };
@@ -32,36 +32,24 @@ export class Login {
     this.cargando.set(true);
     this.error.set('');
 
-    this.http
-      .post<unknown>('http://localhost:5007/auth/login', this.credenciales)
+    this.auth
+      .login(this.credenciales.correo, this.credenciales.password)
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: (respuesta) => {
-          const token = this.extraerToken(respuesta);
-          if (!token) {
+          if (!respuesta.token) {
             this.error.set('El servidor no devolvió un token de acceso válido.');
             return;
           }
 
-          storeToken(token);
           void this.router.navigateByUrl(
-            hasRole('Administrador') ? '/reporte' : '/',
+            this.auth.hasRole('Administrador') ? '/reporte' : '/',
           );
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(this.mensajeError(error));
         },
       });
-  }
-
-  private extraerToken(respuesta: unknown): string | null {
-    if (typeof respuesta !== 'object' || respuesta === null) {
-      return null;
-    }
-
-    const datos = respuesta as Record<string, unknown>;
-    const token = datos['token'] ?? datos['accessToken'] ?? datos['access_token'];
-    return typeof token === 'string' && token.length > 0 ? token : null;
   }
 
   private mensajeError(error: HttpErrorResponse): string {

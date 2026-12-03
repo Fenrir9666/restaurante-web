@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { clearStoredToken, getStoredToken, hasRole } from './services/auth-session';
+import { Auth } from './services/auth';
 
 @Component({
   imports: [RouterLink, RouterOutlet],
@@ -11,17 +11,22 @@ import { clearStoredToken, getStoredToken, hasRole } from './services/auth-sessi
 export class App {
   protected readonly title = signal('RestauranteItq');
   private readonly router = inject(Router);
+  readonly auth = inject(Auth);
 
   protected get esAdministrador(): boolean {
-    return hasRole('Administrador');
+    return this.auth.hasRole('Administrador');
   }
 
   protected get estaAutenticado(): boolean {
-    return !!getStoredToken();
+    return this.auth.estaLogueado();
+  }
+
+  protected tieneRol(...roles: string[]): boolean {
+    return this.auth.tieneRol(...roles);
   }
 
   protected cerrarSesion(): void {
-    clearStoredToken();
+    this.auth.salir();
     void this.router.navigateByUrl('/');
   }
 }

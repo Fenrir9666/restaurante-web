@@ -7,6 +7,7 @@ import { Plato } from '../models/plato';
 import { ESTADOS_PEDIDO, EstadoPedido, PedidoRespuesta } from '../models/pedido';
 import { MenuApi } from '../services/menu-api';
 import { PedidoApi } from '../services/pedido-api';
+import { mensajeDeError } from '../services/pedidos';
 
 interface LineaPedido {
   platoId: number | null;
@@ -159,7 +160,7 @@ export class Pedido implements OnDestroy {
           this.cargarPedidos();
         },
         error: (error: HttpErrorResponse) => {
-          this.errorAccion.set(this.mensajeError(error, 'registrar el pedido'));
+          this.errorAccion.set(mensajeDeError(error, 'registrar el pedido'));
         },
       });
     this.solicitudes.add(solicitud);
@@ -186,7 +187,7 @@ export class Pedido implements OnDestroy {
           this.exito.set(`El pedido #${actualizado.id} ahora está ${actualizado.estado}.`);
         },
         error: (error: HttpErrorResponse) => {
-          this.errorAccion.set(this.mensajeError(error, 'actualizar el estado'));
+          this.errorAccion.set(mensajeDeError(error, 'actualizar el estado'));
         },
       });
     this.solicitudes.add(solicitud);
@@ -207,7 +208,7 @@ export class Pedido implements OnDestroy {
         this.platos.set(platos);
       },
       error: (error: HttpErrorResponse) => {
-        this.errorPlatos.set(this.mensajeError(error, 'cargar el menú'));
+        this.errorPlatos.set(mensajeDeError(error, 'cargar el menú'));
       },
       });
     this.solicitudes.add(solicitud);
@@ -227,7 +228,7 @@ export class Pedido implements OnDestroy {
       .subscribe({
         next: (pedidos) => this.pedidos.set(pedidos),
         error: (error: HttpErrorResponse) => {
-          this.errorPedidos.set(this.mensajeError(error, 'cargar los pedidos'));
+          this.errorPedidos.set(mensajeDeError(error, 'cargar los pedidos'));
         },
       });
     this.solicitudPedidos = solicitud;
@@ -239,18 +240,5 @@ export class Pedido implements OnDestroy {
     const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const dia = String(hoy.getDate()).padStart(2, '0');
     return `${hoy.getFullYear()}-${mes}-${dia}`;
-  }
-
-  private mensajeError(error: HttpErrorResponse, accion: string): string {
-    if (error.status === 0) {
-      return `No se pudo conectar con el servidor para ${accion}.`;
-    }
-    if (error.status === 401) {
-      return `Tu sesión no está autorizada para ${accion}.`;
-    }
-    if (error.status === 403) {
-      return `No tienes permisos para ${accion}.`;
-    }
-    return `No se pudo ${accion} (error ${error.status}).`;
   }
 }

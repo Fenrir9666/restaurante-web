@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { MenuApi } from '../services/menu-api';
 import { Categoria } from './categoria';
 
 describe('Categoria', () => {
@@ -8,6 +10,7 @@ describe('Categoria', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Categoria],
+      providers: [{ provide: MenuApi, useValue: { categorias: () => of([]) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Categoria);

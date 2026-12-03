@@ -14,6 +14,7 @@ describe('rolGuard', () => {
         provideRouter([
           { path: '', component: RouteStub },
           { path: 'login', component: RouteStub },
+          { path: 'sin-permiso', component: RouteStub },
           {
             path: 'report',
             component: RouteStub,
@@ -50,7 +51,7 @@ describe('rolGuard', () => {
 
     await router.navigateByUrl('/report');
 
-    expect(router.url).toBe('/');
+    expect(router.url).toBe('/sin-permiso');
   });
 
   it('allows a user whose JWT contains the required role', async () => {

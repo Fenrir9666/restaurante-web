@@ -33,4 +33,35 @@ describe('MenuApi', () => {
     httpTesting.expectOne('http://localhost:5007/platos').flush([]);
     httpTesting.expectOne('http://localhost:5007/categorias').flush([]);
   });
+
+  it('uses the CRUD endpoints with the supplied plate data', () => {
+    const datos = {
+      nombre: 'Sopa',
+      descripcion: 'Del día',
+      precio: 45,
+      categoriaId: 2,
+    };
+
+    service.obtener(7).subscribe();
+    const obtener = httpTesting.expectOne('http://localhost:5007/platos/7');
+    expect(obtener.request.method).toBe('GET');
+    obtener.flush({});
+
+    service.crear(datos).subscribe();
+    const crear = httpTesting.expectOne('http://localhost:5007/platos');
+    expect(crear.request.method).toBe('POST');
+    expect(crear.request.body).toEqual(datos);
+    crear.flush({});
+
+    service.actualizar(7, datos).subscribe();
+    const actualizar = httpTesting.expectOne('http://localhost:5007/platos/7');
+    expect(actualizar.request.method).toBe('PUT');
+    expect(actualizar.request.body).toEqual(datos);
+    actualizar.flush({});
+
+    service.eliminar(7).subscribe();
+    const eliminar = httpTesting.expectOne('http://localhost:5007/platos/7');
+    expect(eliminar.request.method).toBe('DELETE');
+    eliminar.flush(null);
+  });
 });

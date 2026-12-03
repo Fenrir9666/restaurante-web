@@ -1,12 +1,13 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { getStoredToken, hasRole } from '../services/auth-session';
+import { Auth } from '../services/auth';
 
 export const rolGuard: CanActivateFn = (route) => {
   const router = inject(Router);
+  const auth = inject(Auth);
   const requiredRole = route.data['rol'];
 
-  if (!getStoredToken()) {
+  if (!auth.estaLogueado()) {
     return router.parseUrl('/login');
   }
 
@@ -17,9 +18,9 @@ export const rolGuard: CanActivateFn = (route) => {
         ? requiredRole.filter((role): role is string => typeof role === 'string')
         : [];
 
-  if (requiredRoles.some((role) => hasRole(role))) {
+  if (requiredRoles.some((role) => auth.hasRole(role))) {
     return true;
   }
 
-  return router.parseUrl('/');
+  return router.parseUrl('/sin-permiso');
 };

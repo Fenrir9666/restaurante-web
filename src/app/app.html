@@ -4,9 +4,18 @@
     <a routerLink="/">Inicio</a>
     <a routerLink="/carta">Carta</a>
     <a routerLink="/pedido">Pedido</a>
-    <a routerLink="/categorias">Categorías</a>
+    @if (esAdministrador) {
+      <a routerLink="/admin/platos">Administrar platos</a>
+      <a routerLink="/categorias">Categorías</a>
+    }
     @if (esAdministrador) {
       <a routerLink="/reporte">Reporte</a>
+    }
+    @if (tieneRol('Mesero', 'Administrador')) {
+      <a routerLink="/mesero">Mesero</a>
+    }
+    @if (tieneRol('Cocina', 'Administrador')) {
+      <a routerLink="/cocina">Cocina</a>
     }
     @if (estaAutenticado) {
       <button class="nav-action" type="button" (click)="cerrarSesion()">Cerrar sesión</button>

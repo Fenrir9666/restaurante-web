@@ -1,0 +1,31 @@
+<main>
+  <h1>Administrar platos</h1>
+  <a routerLink="/admin/platos/nuevo">Agregar plato</a>
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p>Cargando platos…</p>
+  } @else if (platos().length === 0) {
+    <p>No hay platos registrados.</p>
+  } @else {
+    <ul>
+      @for (plato of platos(); track plato.id) {
+        <li>
+          <strong>{{ plato.nombre }}</strong>
+          <span>{{ plato.precio | currency }}</span>
+          <a [routerLink]="['/admin/platos', plato.id]">Editar</a>
+          <button
+            type="button"
+            [disabled]="eliminandoId() !== null"
+            (click)="eliminar(plato)"
+          >
+            {{ eliminandoId() === plato.id ? 'Eliminando…' : 'Eliminar' }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</main>
