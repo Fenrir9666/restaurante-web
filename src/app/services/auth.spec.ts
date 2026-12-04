@@ -4,13 +4,18 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Auth } from './auth';
 
 describe('Auth', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'login', children: [] }]),
+      ],
     });
   });
 
@@ -22,11 +27,11 @@ describe('Auth', () => {
   it('stores the login response and updates the current user', () => {
     const auth = TestBed.inject(Auth);
     let response: unknown;
-    auth.login('user@example.com', 'password').subscribe((result) => {
+    auth.login({ correo: 'user@example.com', password: 'password' }).subscribe((result) => {
       response = result;
     });
 
-    const token = `header.${btoa(JSON.stringify({ role: 'Cajero' }))}.signature`;
+    const token = `header.${btoa(JSON.stringify({ role: 'Mesero' }))}.signature`;
     const usuario = { correo: 'user@example.com' };
     const expira = new Date(Date.now() + 60_000).toISOString();
     TestBed.inject(HttpTestingController)
@@ -68,5 +73,24 @@ describe('Auth', () => {
     expect(auth.rol()).toBe('Mesero');
     expect(auth.tieneRol('Cocina', 'Mesero')).toBe(true);
     expect(auth.tieneRol('Administrador')).toBe(false);
+    expect(auth.tieneRol(['Mesero', 'Cocina'])).toBe(true);
+    expect(auth.inicio()).toBe('/mesero');
+  });
+
+  it('returns the correct landing route for each supported role', () => {
+    const auth = TestBed.inject(Auth);
+    const httpTesting = TestBed.inject(HttpTestingController);
+    const casos = [
+      { rol: 'Administrador', ruta: '/panel' },
+      { rol: 'Mesero', ruta: '/mesero' },
+      { rol: 'Cocina', ruta: '/cocina' },
+    ];
+
+    for (const caso of casos) {
+      auth.login({ correo: 'user@example.com', password: 'password' }).subscribe();
+      const token = `header.${btoa(JSON.stringify({ role: caso.rol }))}.signature`;
+      httpTesting.expectOne('http://localhost:5007/auth/login').flush({ token });
+      expect(auth.inicio()).toBe(caso.ruta);
+    }
   });
 });

@@ -21,6 +21,9 @@ describe('Login', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: '', component: RouteStub },
+          { path: 'panel', component: RouteStub },
+          { path: 'mesero', component: RouteStub },
+          { path: 'cocina', component: RouteStub },
           { path: 'reporte', component: RouteStub },
         ]),
       ],
@@ -32,7 +35,7 @@ describe('Login', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('posts credentials, stores the JWT, and routes administrators to the report', async () => {
+  it('posts credentials, stores the JWT, and routes administrators to the panel', async () => {
     const fixture = TestBed.createComponent(Login);
     const component = fixture.componentInstance;
     component.credenciales = {
@@ -56,6 +59,32 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(localStorage.getItem('token')).toBe(token);
-    expect(TestBed.inject(Router).url).toBe('/reporte');
+    expect(TestBed.inject(Router).url).toBe('/panel');
+  });
+
+  it('routes each staff role to its own landing screen', async () => {
+    const casos = [
+      { rol: 'Mesero', ruta: '/mesero' },
+      { rol: 'Cocina', ruta: '/cocina' },
+    ];
+
+    for (const caso of casos) {
+      localStorage.clear();
+      const fixture = TestBed.createComponent(Login);
+      fixture.componentInstance.credenciales = {
+        correo: `${caso.rol.toLowerCase()}@example.com`,
+        password: 'password',
+      };
+      fixture.componentInstance.iniciarSesion();
+
+      const token = `header.${btoa(JSON.stringify({ role: caso.rol }))}.signature`;
+      TestBed.inject(HttpTestingController)
+        .expectOne('http://localhost:5007/auth/login')
+        .flush({ token });
+      await fixture.whenStable();
+
+      expect(TestBed.inject(Router).url).toBe(caso.ruta);
+      fixture.destroy();
+    }
   });
 });

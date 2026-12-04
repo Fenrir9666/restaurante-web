@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { Auth } from './services/auth';
 
 @Component({
@@ -10,7 +10,6 @@ import { Auth } from './services/auth';
 })
 export class App {
   protected readonly title = signal('RestauranteItq');
-  private readonly router = inject(Router);
   readonly auth = inject(Auth);
 
   protected get esAdministrador(): boolean {
@@ -21,12 +20,11 @@ export class App {
     return this.auth.estaLogueado();
   }
 
-  protected tieneRol(...roles: string[]): boolean {
-    return this.auth.tieneRol(...roles);
+  protected tieneRol(roles: readonly string[] | string, ...rolesAdicionales: string[]): boolean {
+    return this.auth.tieneRol(roles, ...rolesAdicionales);
   }
 
-  protected cerrarSesion(): void {
+  protected salir(): void {
     this.auth.salir();
-    void this.router.navigateByUrl('/');
   }
 }

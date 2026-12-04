@@ -1,20 +1,22 @@
-<h1>Categorías del Restarante </h1>
+<main class="category-page">
+  <header class="category-heading">
+    <div>
+      <p class="eyebrow">Catálogo</p>
+      <h1>Categorías</h1>
+      <p>Consulta las familias que organizan la carta del restaurante.</p>
+    </div>
+    <span class="category-count">{{ categorias().length }} en catálogo</span>
+  </header>
 
-<section class="menu">
-
-  @for (c of categorias(); track c.id) {
-
-    <article class="categoria">
-
-      <h2>{{ c.nombre }}</h2>
-
-    
-    </article>
-
-  } @empty {
-
-    <p>Cargando el menú…</p>
-
-  }
-
-</section>
+  <section class="category-list" aria-label="Categorías de platos">
+    @for (c of categorias(); track c.id) {
+      <article class="category-row">
+        <span class="category-number">{{ c.id }}</span>
+        <h2>{{ c.nombre }}</h2>
+        <span class="category-caption">Categoría de menú</span>
+      </article>
+    } @empty {
+      <p class="category-empty" role="status">Cargando categorías…</p>
+    }
+  </section>
+</main>

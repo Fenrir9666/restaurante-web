@@ -1,5 +1,64 @@
-<main>
-  <h1>Área de mesero</h1>
-  <p>Registra pedidos y consulta su estado.</p>
-  <a routerLink="/pedido">Abrir gestión de pedidos</a>
+<main class="role-board waiter-board">
+  <header class="board-heading">
+    <div>
+      <p class="eyebrow">Operación · Servicio</p>
+      <h1>Pedidos de sala</h1>
+      <p>Confirma los pedidos nuevos y entrega los que la cocina terminó.</p>
+    </div>
+    <span class="refresh-note">Actualización automática cada 10 segundos</span>
+  </header>
+
+  @if (error()) {
+    <p class="board-message error-message" role="alert">{{ error() }}</p>
+  } @else if (exito()) {
+    <p class="board-message success-message" role="status">{{ exito() }}</p>
+  }
+
+  <section class="board-columns" aria-label="Pedidos organizados por estado">
+    @for (columna of columnas(); track columna.estado) {
+      <section class="board-column" [attr.aria-label]="'Pedidos ' + columna.estado">
+        <header class="column-heading">
+          <h2>{{ columna.estado }}</h2>
+          <span>{{ columna.pedidos.length }}</span>
+        </header>
+
+        @if (columna.pedidos.length === 0) {
+          <p class="column-empty">Sin pedidos en esta etapa.</p>
+        } @else {
+          @for (pedido of columna.pedidos; track pedido.id) {
+            <article class="order-card">
+              <div class="order-card-heading">
+                <span>Pedido #{{ pedido.id }}</span>
+                <strong>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</strong>
+              </div>
+              <p class="order-time">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
+              <ul>
+                @for (detalle of pedido.detalles; track detalle.id) {
+                  <li>{{ detalle.cantidad }} × {{ detalle.plato }}</li>
+                }
+              </ul>
+
+              @if (columna.estado === 'Pendiente' && auth.tieneRol(['Mesero', 'Administrador'])) {
+                <button
+                  type="button"
+                  [disabled]="actualizandoId() !== null"
+                  (click)="avanzar(pedido)"
+                >
+                  {{ actualizandoId() === pedido.id ? 'Confirmando…' : 'Confirmar' }}
+                </button>
+              } @else if (columna.estado === 'Listo' && auth.tieneRol(['Mesero', 'Administrador'])) {
+                <button
+                  type="button"
+                  [disabled]="actualizandoId() !== null"
+                  (click)="avanzar(pedido)"
+                >
+                  {{ actualizandoId() === pedido.id ? 'Actualizando…' : 'Entregado' }}
+                </button>
+              }
+            </article>
+          }
+        }
+      </section>
+    }
+  </section>
 </main>

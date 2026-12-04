@@ -1,5 +1,67 @@
-<main>
-  <h1>Área de cocina</h1>
-  <p>Consulta los pedidos y actualiza su estado de preparación.</p>
-  <a routerLink="/pedido">Abrir gestión de pedidos</a>
+<main class="role-board kitchen-board">
+  <header class="board-heading">
+    <div>
+      <p class="eyebrow">Operación · Cocina</p>
+      <h1>Comandas en curso</h1>
+      <p>Prepara los pedidos en orden y actualiza cada etapa de la comanda.</p>
+    </div>
+    <span class="refresh-note">Actualización automática cada 10 segundos</span>
+  </header>
+
+  @if (error()) {
+    <p class="board-message error-message" role="alert">{{ error() }}</p>
+  } @else if (exito()) {
+    <p class="board-message success-message" role="status">{{ exito() }}</p>
+  }
+
+  <section class="board-columns" aria-label="Comandas organizadas por estado">
+    @for (columna of columnas(); track columna.estado) {
+      <section class="board-column" [attr.aria-label]="'Pedidos ' + columna.estado">
+        <header class="column-heading">
+          <h2>{{ columna.estado }}</h2>
+          <span>{{ columna.pedidos.length }}</span>
+        </header>
+
+        @if (columna.pedidos.length === 0) {
+          <p class="column-empty">Sin comandas en esta etapa.</p>
+        } @else {
+          @for (pedido of columna.pedidos; track pedido.id) {
+            <article class="order-card">
+              <div class="order-card-heading">
+                <span>Pedido #{{ pedido.id }}</span>
+                <strong>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</strong>
+              </div>
+              <p class="order-time">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
+              <ul>
+                @for (detalle of pedido.detalles; track detalle.id) {
+                  <li>
+                    <strong>{{ detalle.cantidad }} × {{ detalle.plato }}</strong>
+                    <span>{{ detalle.subtotal | currency:'MXN':'symbol':'1.2-2' }}</span>
+                  </li>
+                }
+              </ul>
+
+              @if (columna.estado === 'Confirmado' && auth.tieneRol(['Cocina', 'Administrador'])) {
+                <button
+                  type="button"
+                  [disabled]="actualizandoId() !== null"
+                  (click)="avanzar(pedido)"
+                >
+                  {{ actualizandoId() === pedido.id ? 'Iniciando…' : 'Empezar' }}
+                </button>
+              } @else if (columna.estado === 'EnPreparacion' && auth.tieneRol(['Cocina', 'Administrador'])) {
+                <button
+                  type="button"
+                  [disabled]="actualizandoId() !== null"
+                  (click)="avanzar(pedido)"
+                >
+                  {{ actualizandoId() === pedido.id ? 'Actualizando…' : 'Listo' }}
+                </button>
+              }
+            </article>
+          }
+        }
+      </section>
+    }
+  </section>
 </main>

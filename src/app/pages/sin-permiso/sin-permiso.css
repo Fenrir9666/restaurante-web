@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.permission-page {
+  display: grid;
+  min-height: min(650px, calc(100vh - 78px));
+  place-items: center;
+  padding: 3rem 1rem;
+}
+
+.permission-message {
+  width: min(620px, 100%);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border-left: 5px solid var(--color-jamaica);
+  background: var(--color-blanco);
+}
+
+.permission-code {
+  display: block;
+  margin-bottom: 1.5rem;
+  color: var(--color-jamaica);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--color-hoja);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.permission-message h1 {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.permission-message > p:not(.eyebrow) {
+  max-width: 48ch;
+  margin: 1rem 0 1.5rem;
+  color: var(--color-muted);
+}
+
+.permission-action {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.permission-action:hover {
+  background: #24514e;
+}

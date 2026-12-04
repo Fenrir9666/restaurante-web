@@ -1,34 +1,67 @@
-<main>
-  <h1>{{ id === null ? 'Nuevo plato' : 'Editar plato' }}</h1>
+<main class="form-page">
+  <header class="form-heading">
+    <p class="eyebrow">Administración de carta</p>
+    <h1>{{ id === null ? 'Agregar un plato' : 'Editar plato' }}</h1>
+    <p>Completa la información para mantener la carta actualizada.</p>
+  </header>
 
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
-  }
-
-  <form [formGroup]="form" (ngSubmit)="guardar()">
-    <label for="nombre">Nombre</label>
-    <input id="nombre" formControlName="nombre" maxlength="100" />
-    @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
-      <small class="error">El nombre es obligatorio.</small>
+  <section class="form-panel" aria-label="Datos del plato">
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
     }
 
-    <label for="descripcion">Descripción</label>
-    <textarea id="descripcion" formControlName="descripcion" maxlength="250"></textarea>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-field">
+        <label for="nombre">Nombre del plato</label>
+        <input
+          id="nombre"
+          formControlName="nombre"
+          maxlength="100"
+          autocomplete="off"
+          placeholder="Ej. Enchiladas de la casa"
+        />
+        @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
+          <small class="field-error">Escribe el nombre del plato.</small>
+        }
+      </div>
 
-    <label for="precio">Precio</label>
-    <input id="precio" type="number" min="0.01" step="0.01" formControlName="precio" />
-    @if (form.controls.precio.touched && form.controls.precio.invalid) {
-      <small class="error">El precio debe ser mayor a 0.</small>
-    }
+      <div class="form-field">
+        <label for="descripcion">Descripción</label>
+        <textarea
+          id="descripcion"
+          formControlName="descripcion"
+          maxlength="250"
+          rows="4"
+          placeholder="Describe brevemente sus ingredientes."
+        ></textarea>
+      </div>
 
-    <label for="categoria">Categoría (id)</label>
-    <input id="categoria" type="number" min="1" formControlName="categoriaId" />
-    @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
-      <small class="error">Ingresa un identificador de categoría válido.</small>
-    }
+      <div class="form-row">
+        <div class="form-field">
+          <label for="precio">Precio</label>
+          <div class="price-input">
+            <span aria-hidden="true">$</span>
+            <input id="precio" type="number" min="0.01" step="0.01" formControlName="precio" />
+          </div>
+          @if (form.controls.precio.touched && form.controls.precio.invalid) {
+            <small class="field-error">El precio debe ser mayor a cero.</small>
+          }
+        </div>
 
-    <button type="submit" [disabled]="guardando()">
-      {{ guardando() ? 'Guardando…' : 'Guardar' }}
-    </button>
-  </form>
+        <div class="form-field">
+          <label for="categoria">Identificador de categoría</label>
+          <input id="categoria" type="number" min="1" step="1" formControlName="categoriaId" />
+          @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
+            <small class="field-error">Ingresa un identificador válido.</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar plato' }}
+        </button>
+      </div>
+    </form>
+  </section>
 </main>

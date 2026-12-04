@@ -7,7 +7,15 @@ export const ESTADOS_PEDIDO = [
   'Cancelado',
 ] as const;
 
-export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
+export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number] | 'Confirmado';
+export const ESTADOS_TABLERO = [
+  'Pendiente',
+  'Confirmado',
+  'EnPreparacion',
+  'Listo',
+  'Entregado',
+] as const;
+export type EstadoTablero = (typeof ESTADOS_TABLERO)[number];
 
 export interface ItemPedidoCrear {
   platoId: number;

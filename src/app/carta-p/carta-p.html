@@ -1,23 +1,22 @@
-<h1>Menú del restaurante</h1>
+<main class="menu-page">
+  <header class="menu-heading">
+    <p class="eyebrow">Cocina de temporada</p>
+    <h1>La carta</h1>
+    <p>Platos preparados para disfrutar y compartir en la mesa.</p>
+  </header>
 
-<section class="menu">
-
-  @for (p of platos(); track p.id) {
-
-    <article class="plato">
-
-      <h2>{{ p.nombre }}</h2>
-
-      <p>{{ p.descripcion }}</p>
-
-      <b>{{ p.precio | currency }}</b>
-
-    </article>
-
-  } @empty {
-
-    <p>Cargando el menú…</p>
-
-  }
-
-</section>
+  <section class="menu-list" aria-label="Platos del restaurante">
+    @for (p of platos(); track p.id) {
+      <article class="menu-item">
+        <div class="menu-item-copy">
+          <p class="menu-category">{{ p.categoria }}</p>
+          <h2>{{ p.nombre }}</h2>
+          <p class="menu-description">{{ p.descripcion }}</p>
+        </div>
+        <strong class="menu-price">{{ p.precio | currency:'MXN':'symbol':'1.2-2' }}</strong>
+      </article>
+    } @empty {
+      <p class="menu-empty" role="status">Consultando la carta…</p>
+    }
+  </section>
+</main>

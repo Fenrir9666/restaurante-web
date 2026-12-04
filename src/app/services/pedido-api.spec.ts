@@ -45,5 +45,13 @@ describe('PedidoApi', () => {
     expect(stateRequest.request.method).toBe('PATCH');
     expect(stateRequest.request.body).toEqual({ estado: 'EnPreparacion' });
     stateRequest.flush({});
+
+    api.avanzar(9).subscribe();
+    const advanceRequest = httpTesting.expectOne(
+      'http://localhost:5007/pedidos/9/avanzar',
+    );
+    expect(advanceRequest.request.method).toBe('PATCH');
+    expect(advanceRequest.request.body).toEqual({});
+    advanceRequest.flush({});
   });
 });

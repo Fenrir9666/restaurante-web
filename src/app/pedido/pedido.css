@@ -1,16 +1,14 @@
 :host {
   display: block;
-  min-height: 100vh;
-  background: #f5f7fb;
 }
 
 .pedido-page {
   display: grid;
-  width: min(1120px, calc(100% - 40px));
-  gap: 22px;
+  width: min(var(--content-width), calc(100% - 3rem));
+  gap: 1.5rem;
   margin: 0 auto;
-  padding: 42px 0 64px;
-  color: #172033;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+  color: var(--color-tinta);
 }
 
 .page-header,
@@ -24,177 +22,138 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .page-header {
   align-items: flex-end;
+  gap: 2rem;
 }
 
 .eyebrow {
-  margin: 0 0 7px;
-  color: #667085;
-  font-size: 0.75rem;
+  margin: 0 0 0.45rem;
+  color: var(--color-hoja);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
-h1,
-h2,
-h3,
-p {
-  margin-top: 0;
-}
-
-h1,
-h2,
+.page-header h1,
+.panel-heading h2,
 .order-card h3 {
-  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-weight: 500;
 }
 
-h1 {
-  margin-bottom: 8px;
-  font-size: clamp(1.9rem, 4vw, 2.5rem);
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(2.7rem, 6vw, 4.2rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 
-h2 {
-  margin-bottom: 0;
-  font-size: 1.45rem;
-}
-
-h3 {
-  margin-bottom: 0;
-  font-size: 1rem;
-}
-
-.subtitle,
-.order-date {
-  margin-bottom: 0;
-  color: #667085;
+.subtitle {
+  max-width: 52ch;
+  margin: 0.75rem 0 0;
+  color: var(--color-muted);
 }
 
 .date-filter {
   display: grid;
-  grid-template-columns: auto auto;
+  min-width: 270px;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 8px 10px;
+  gap: 0.5rem;
 }
 
 .date-filter label {
   grid-column: 1 / -1;
 }
 
-label {
-  color: #475467;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-input,
-select,
-button {
-  min-height: 42px;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  font: inherit;
-}
-
-input,
-select {
-  width: 100%;
-  padding: 0 11px;
-  background: #fff;
-  color: #172033;
-}
-
-button {
-  padding: 0 16px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-button:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
-.primary-button {
-  border-color: #9e3b24;
-  background: #9e3b24;
-  color: #fff;
-}
-
-.secondary-button {
-  border-color: #e4e7ec;
-  background: #fff;
-  color: #475467;
+.pedido-page label {
+  color: var(--color-tinta);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
 .panel,
-.order-card,
-.notice {
-  border: 1px solid #e4e7ec;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(16 24 40 / 4%);
+.order-card {
+  min-width: 0;
+  border-top: 3px solid var(--color-petroleo);
+  background: var(--color-blanco);
 }
 
 .panel {
-  min-width: 0;
-  padding: 22px;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
 }
 
 .panel-heading {
-  margin-bottom: 20px;
+  margin-bottom: 1.3rem;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.panel-heading .eyebrow {
+  margin-bottom: 0.2rem;
 }
 
 .order-form {
   display: grid;
-  gap: 16px;
+  gap: 1.2rem;
 }
 
 .field {
   display: grid;
-  gap: 7px;
+  gap: 0.45rem;
 }
 
 .mesa-field {
-  max-width: 250px;
+  max-width: 300px;
 }
 
 .items-heading {
-  margin-top: 4px;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.items-heading h3,
+.order-summary h3 {
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
 }
 
 .order-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px auto;
+  grid-template-columns: minmax(0, 1fr) 135px auto;
   align-items: end;
-  gap: 12px;
+  gap: 0.8rem;
 }
 
 .remove-button {
-  min-height: 40px;
-  border: 0;
-  background: transparent;
-  color: #912018;
+  border-color: #d7aaa5 !important;
+  color: #762f2a !important;
 }
 
 .order-summary {
-  padding: 18px;
-  border-radius: 10px;
-  background: #f9fafb;
+  padding: 1.1rem;
+  border-left: 4px solid var(--color-maiz);
+  background: var(--color-piedra);
 }
 
 .order-summary h3 {
-  margin-bottom: 12px;
+  margin-bottom: 0.85rem;
 }
 
 .order-summary ul,
 .detail-list {
   display: grid;
-  gap: 10px;
+  gap: 0.65rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -202,116 +161,110 @@ button:disabled {
 
 .order-summary li,
 .detail-list li {
-  color: #475467;
+  color: var(--color-muted);
   font-size: 0.92rem;
 }
 
 .total-row,
 .order-total {
-  padding-top: 13px;
-  margin-top: 13px;
-  border-top: 1px solid #e4e7ec;
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--color-linea);
 }
 
 .total-row strong,
 .order-total strong {
-  font-size: 1.12rem;
+  color: var(--color-petroleo);
+  font-size: 1.2rem;
+}
+
+.pedido-page .primary-button {
+  min-height: 54px;
+  border-color: var(--color-petroleo);
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+}
+
+.pedido-page .primary-button:hover:not(:disabled) {
+  background: #24514e;
+}
+
+.orders-panel .panel-heading > button {
+  min-width: 112px;
 }
 
 .orders-list {
   display: grid;
-  gap: 14px;
+  gap: 1rem;
 }
 
 .order-card {
-  padding: 20px;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-top-color: var(--color-hoja);
+  border-bottom: 1px solid var(--color-linea);
 }
 
 .order-card-header {
   align-items: flex-start;
-  margin-bottom: 18px;
+  margin-bottom: 1rem;
 }
 
 .order-card h3 {
-  margin-bottom: 5px;
-  font-size: 1.2rem;
+  margin: 0.1rem 0 0.25rem;
+  font-size: 1.55rem;
 }
 
 .order-date {
-  font-size: 0.82rem;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.84rem;
 }
 
 .order-status {
   display: grid;
   justify-items: end;
-  gap: 9px;
+  gap: 0.55rem;
 }
 
 .order-status select {
   width: auto;
-  min-width: 150px;
-  min-height: 36px;
-  font-size: 0.85rem;
+  min-width: 170px;
 }
 
 .status-badge {
-  padding: 5px 10px;
-  border-radius: 99px;
-  background: #f2f4f7;
-  color: #475467;
+  padding: 0.35rem 0.6rem;
+  background: #e8ede5;
+  color: var(--color-petroleo);
   font-size: 0.78rem;
   font-weight: 700;
 }
 
-.status-pendiente { background: #fff4e5; color: #854d0e; }
-.status-enpreparacion { background: #eff8ff; color: #175cd3; }
-.status-listo { background: #ecfdf3; color: #027a48; }
-.status-entregado { background: #eef4ff; color: #3538cd; }
-.status-pagado { background: #ecfdf3; color: #027a48; }
-.status-cancelado { background: #fef3f2; color: #b42318; }
+.status-pendiente { background: #f6edce; color: #6d5113; }
+.status-enpreparacion { background: #dfe9e5; color: #174e49; }
+.status-listo { background: #e4ecdc; color: #3e5730; }
+.status-entregado { background: #e6e9dc; color: #40533b; }
+.status-pagado { background: #e3ebe5; color: #285d46; }
+.status-cancelado { background: #f8e9e6; color: #762f2a; }
 
-.notice,
-.empty-message {
-  padding: 14px 17px;
-  color: #475467;
+.detail-list {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-linea);
 }
 
-.notice {
+.order-total {
+  margin-top: 0;
+}
+
+.empty-message {
   margin: 0;
+  color: var(--color-muted);
 }
 
-.notice.error {
-  border-color: #fecdca;
-  background: #fff6f5;
-  color: #912018;
-}
+@media (max-width: 760px) {
+  .pedido-page {
+    width: min(100% - 2rem, var(--content-width));
+  }
 
-.notice.success {
-  border-color: #abefc6;
-  background: #f6fef9;
-  color: #027a48;
-}
-
-.notice p {
-  margin-bottom: 10px;
-}
-
-.empty-message {
-  margin-bottom: 0;
-  padding: 8px 0;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-@media (max-width: 680px) {
   .page-header {
     align-items: flex-start;
     flex-direction: column;
@@ -321,38 +274,32 @@ button:disabled {
     width: 100%;
   }
 
-  .date-filter input {
-    min-width: 0;
-  }
-
   .order-line {
-    grid-template-columns: minmax(0, 1fr) 100px;
+    grid-template-columns: minmax(0, 1fr) 110px;
   }
 
   .remove-button {
     grid-column: 1 / -1;
-    justify-self: end;
-  }
-
-  .panel {
-    padding: 17px;
+    justify-self: start;
   }
 }
 
-@media (max-width: 420px) {
-  .pedido-page {
-    width: min(100% - 24px, 1120px);
-  }
-
-  .order-card {
-    padding: 15px;
-  }
-
+@media (max-width: 480px) {
   .order-card-header {
     flex-direction: column;
   }
 
   .order-status {
+    width: 100%;
     justify-items: start;
+  }
+
+  .order-status select {
+    width: 100%;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

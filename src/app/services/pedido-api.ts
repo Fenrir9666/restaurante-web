@@ -26,4 +26,11 @@ export class PedidoApi {
       { estado },
     );
   }
+
+  avanzar(id: number) {
+    return this.http.patch<PedidoRespuesta>(
+      `${this.pedidosUrl}/${id}/avanzar`,
+      {},
+    );
+  }
 }

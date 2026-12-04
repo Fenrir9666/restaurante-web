@@ -1,7 +1,7 @@
 <main class="pedido-page">
   <header class="page-header">
     <div>
-      <p class="eyebrow">Restaurante ITQ</p>
+      <p class="eyebrow">Operación · Sala y cocina</p>
       <h1>Gestión de pedidos</h1>
       <p class="subtitle">Registra pedidos y consulta su avance durante el día.</p>
     </div>
@@ -26,7 +26,7 @@
   <section class="panel create-panel" aria-labelledby="create-heading">
     <div class="panel-heading">
       <div>
-        <p class="eyebrow">Nuevo</p>
+        <p class="eyebrow">Servicio</p>
         <h2 id="create-heading">Registrar pedido</h2>
       </div>
     </div>
@@ -128,7 +128,7 @@
         </div>
 
         <button class="primary-button" type="submit" [disabled]="guardando()">
-          {{ guardando() ? 'Registrando…' : 'Registrar Pedido' }}
+          {{ guardando() ? 'Registrando…' : 'Registrar pedido' }}
         </button>
       </form>
     }
@@ -137,7 +137,7 @@
   <section class="panel orders-panel" aria-labelledby="orders-heading">
     <div class="panel-heading">
       <div>
-        <p class="eyebrow">Seguimiento</p>
+        <p class="eyebrow">Seguimiento del turno</p>
         <h2 id="orders-heading">Pedidos existentes</h2>
       </div>
       <button

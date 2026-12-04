@@ -3,12 +3,8 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { LoginCredenciales } from '../models/auth';
 import { Auth } from '../services/auth';
-
-interface LoginCredentials {
-  correo: string;
-  password: string;
-}
 
 @Component({
   imports: [FormsModule],
@@ -20,7 +16,7 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  credenciales: LoginCredentials = { correo: '', password: '' };
+  credenciales: LoginCredenciales = { correo: '', password: '' };
   cargando = signal(false);
   error = signal('');
 
@@ -33,7 +29,7 @@ export class Login {
     this.error.set('');
 
     this.auth
-      .login(this.credenciales.correo, this.credenciales.password)
+      .login(this.credenciales)
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: (respuesta) => {
@@ -42,9 +38,7 @@ export class Login {
             return;
           }
 
-          void this.router.navigateByUrl(
-            this.auth.hasRole('Administrador') ? '/reporte' : '/',
-          );
+          void this.router.navigateByUrl(this.auth.inicio());
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(this.mensajeError(error));

@@ -1,61 +1,106 @@
 :host {
   display: block;
+  min-height: 100vh;
 }
 
 .site-header {
+  position: relative;
+  z-index: 2;
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+}
+
+.header-inner {
   display: flex;
+  width: min(var(--content-width), calc(100% - 3rem));
+  min-height: 78px;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 16px max(24px, calc((100% - 1120px) / 2));
-  background: #fff;
-  border-bottom: 1px solid #e4e7ec;
+  gap: var(--space-4);
+  margin: 0 auto;
 }
 
 .brand {
-  color: #172033;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--color-blanco);
+  font-size: 1.05rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-nav a,
-nav button {
-  color: #475467;
+.brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  color: var(--color-maiz);
+  font-family: var(--font-display);
   font-size: 0.92rem;
-  text-decoration: none;
 }
 
-nav .nav-action {
-  padding: 0;
-  border: 0;
-  background: none;
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+}
+
+.site-nav a,
+.site-nav .nav-action {
+  color: rgb(255 255 255 / 83%);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible,
+.site-nav .nav-action:hover,
+.site-nav .nav-action:focus-visible {
+  color: var(--color-maiz);
+}
+
+.site-nav .nav-action {
+  min-height: 42px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 3px;
+  background: transparent;
   cursor: pointer;
   font: inherit;
 }
 
-nav a:hover,
-nav a:focus-visible,
-nav button:hover,
-nav button:focus-visible,
-.brand:hover,
-.brand:focus-visible {
-  color: #9c3d2c;
+.app-content {
+  min-height: calc(100vh - 78px);
 }
 
-@media (max-width: 560px) {
-  .site-header {
+@media (max-width: 760px) {
+  .header-inner {
+    width: min(100% - 2rem, var(--content-width));
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.6rem;
+    padding: 1rem 0 0.85rem;
   }
 
-  nav {
-    gap: 12px 16px;
+  .site-nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.35rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .site-nav a,
+  .site-nav .nav-action {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
   }
 }

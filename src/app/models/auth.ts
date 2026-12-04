@@ -1,9 +1,16 @@
+export type Rol = 'Administrador' | 'Mesero' | 'Cocina';
+
+export interface LoginCredenciales {
+  correo: string;
+  password: string;
+}
+
 export interface Usuario {
   id?: number;
   nombre?: string;
   correo?: string;
-  rol?: string | string[];
-  roles?: string[];
+  rol?: Rol | Rol[];
+  roles?: Rol[];
   [propiedad: string]: unknown;
 }
 

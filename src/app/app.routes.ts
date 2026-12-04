@@ -14,6 +14,7 @@ import { Cocina } from './pages/cocina/cocina';
 import { Mesero } from './pages/mesero/mesero';
 import { PlatoForm } from './pages/plato-form/plato-form';
 import { SinPermiso } from './pages/sin-permiso/sin-permiso';
+import { authGuard } from './guards/auth.guard';
 import { rolGuard } from './guards/rol.guard';
 
 export const routes: Routes = [
@@ -30,62 +31,70 @@ export const routes: Routes = [
   {
     path: 'pedido',
     component: Pedido,
-    canActivate: [rolGuard],
-    data: { rol: ['Administrador', 'Mesero', 'Cocina'] },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador', 'Mesero', 'Cocina'] },
   },
 
   // Vistas de trabajo para los roles que operan pedidos.
   {
     path: 'mesero',
     component: Mesero,
-    canActivate: [rolGuard],
-    data: { rol: ['Administrador', 'Mesero'] },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Mesero', 'Administrador'] },
   },
   {
     path: 'cocina',
     component: Cocina,
-    canActivate: [rolGuard],
-    data: { rol: ['Administrador', 'Cocina'] },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Cocina', 'Administrador'] },
+  },
+
+  // Panel administrativo.
+  {
+    path: 'panel',
+    component: AdminPlatos,
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
 
   // Listado y formulario de administración de platos.
   {
     path: 'admin/platos',
     component: AdminPlatos,
-    canActivate: [rolGuard],
-    data: { rol: 'Administrador' },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
   {
     path: 'admin/platos/nuevo',
     component: PlatoForm,
-    canActivate: [rolGuard],
-    data: { rol: 'Administrador' },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
   {
     path: 'admin/platos/:id',
     component: PlatoForm,
-    canActivate: [rolGuard],
-    data: { rol: 'Administrador' },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
 
   // Administración de categorías.
   {
     path: 'categorias',
     component: Categoria,
-    canActivate: [rolGuard],
-    data: { rol: 'Administrador' },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
 
   // Reportes: requiere que rolGuard confirme el rol Administrador.
   {
     path: 'reporte',
     component: Reporte,
-    canActivate: [rolGuard],
-    data: { rol: 'Administrador' },
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Administrador'] },
   },
 
   // Destino para usuarios autenticados sin el rol solicitado.
-  { path: 'sin-permiso', component: SinPermiso },
+  { path: 'sin-permiso', component: SinPermiso, canActivate: [authGuard] },
 
   // Si escriben cualquier ruta que no existe, redirige al inicio.
   { path: '**', redirectTo: '' },

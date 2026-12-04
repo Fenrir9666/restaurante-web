@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { map, Observable, tap } from 'rxjs';
-import { LoginRespuesta, Usuario } from '../models/auth';
+import { LoginCredenciales, LoginRespuesta, Rol, Usuario } from '../models/auth';
 import {
   clearStoredToken,
   getStoredToken,
@@ -13,23 +14,28 @@ import {
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly url = 'http://localhost:5007/auth';
+  private readonly tokenActual = signal<string | null>(getStoredToken());
 
   readonly usuario = signal<Usuario | null>(this.leerUsuario());
-  readonly rol = computed<string | null>(() => {
-    const rolUsuario = this.usuario()?.rol;
-    if (typeof rolUsuario === 'string') {
+  readonly rol = computed<Rol | null>(() => {
+    const usuario = this.usuario();
+    const rolUsuario = usuario?.rol ?? usuario?.roles;
+    if (typeof rolUsuario === 'string' && this.esRol(rolUsuario)) {
       return rolUsuario;
     }
     if (Array.isArray(rolUsuario)) {
-      return rolUsuario[0] ?? null;
+      return rolUsuario.find((rol): rol is Rol => this.esRol(rol)) ?? null;
     }
-    return getTokenRoles(this.token())[0] ?? null;
+    return getTokenRoles(this.tokenActual()).find((rol): rol is Rol =>
+      this.esRol(rol),
+    ) ?? null;
   });
 
-  login(correo: string, password: string): Observable<LoginRespuesta> {
+  login(credenciales: LoginCredenciales): Observable<LoginRespuesta> {
     return this.http
-      .post<unknown>(`${this.url}/login`, { correo, password })
+      .post<unknown>(`${this.url}/login`, credenciales)
       .pipe(
         map((respuesta) => this.normalizarRespuesta(respuesta)),
         tap((respuesta) => {
@@ -41,7 +47,7 @@ export class Auth {
   }
 
   token(): string | null {
-    return getStoredToken();
+    return this.tokenActual();
   }
 
   estaLogueado(): boolean {
@@ -68,15 +74,32 @@ export class Auth {
     return this.estaLogueado() && tokenHasRole(rol);
   }
 
-  tieneRol(...roles: string[]): boolean {
-    return roles.some((rol) => this.hasRole(rol));
+  tieneRol(roles: readonly string[] | string, ...rolesAdicionales: string[]): boolean {
+    const permitidos =
+      typeof roles === 'string' ? [roles, ...rolesAdicionales] : roles;
+    return permitidos.some((rol) => this.hasRole(rol));
+  }
+
+  inicio(): string {
+    switch (this.rol()) {
+      case 'Administrador':
+        return '/panel';
+      case 'Mesero':
+        return '/mesero';
+      case 'Cocina':
+        return '/cocina';
+      default:
+        return '/';
+    }
   }
 
   salir(): void {
     clearStoredToken();
+    this.tokenActual.set(null);
     this.eliminarStorage('expira');
     this.eliminarStorage('usuario');
     this.usuario.set(null);
+    void this.router.navigateByUrl('/login');
   }
 
   private guardar(respuesta: LoginRespuesta): void {
@@ -85,6 +108,7 @@ export class Auth {
     }
 
     storeToken(respuesta.token);
+    this.tokenActual.set(respuesta.token);
     if (respuesta.expira) {
       this.escribirStorage('expira', respuesta.expira);
     } else {
@@ -168,6 +192,10 @@ export class Auth {
 
   private esRegistro(valor: unknown): valor is Record<string, unknown> {
     return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+  }
+
+  private esRol(valor: unknown): valor is Rol {
+    return valor === 'Administrador' || valor === 'Mesero' || valor === 'Cocina';
   }
 
   private leerStorage(clave: string): string | null {
