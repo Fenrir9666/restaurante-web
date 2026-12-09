@@ -1,11 +1,8 @@
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router, provideRouter } from '@angular/router';
 import { Login } from './login';
 
 @Component({ template: '', standalone: true })
@@ -86,5 +83,55 @@ describe('Login', () => {
       expect(TestBed.inject(Router).url).toBe(caso.ruta);
       fixture.destroy();
     }
+  });
+
+  it('returns to a requested internal route after login', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: {
+          queryParamMap: convertToParamMap({ volver: '/reporte' }),
+        },
+      },
+    });
+    const fixture = TestBed.createComponent(Login);
+    fixture.componentInstance.credenciales = {
+      correo: 'admin@example.com',
+      password: 'password',
+    };
+
+    fixture.componentInstance.iniciarSesion();
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://localhost:5007/auth/login')
+      .flush({
+        token: `header.${btoa(JSON.stringify({ role: 'Administrador' }))}.signature`,
+      });
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/reporte');
+  });
+
+  it('uses the role landing route for an external return URL', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: {
+          queryParamMap: convertToParamMap({ volver: '//outside.example' }),
+        },
+      },
+    });
+    const fixture = TestBed.createComponent(Login);
+    fixture.componentInstance.credenciales = {
+      correo: 'admin@example.com',
+      password: 'password',
+    };
+
+    fixture.componentInstance.iniciarSesion();
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://localhost:5007/auth/login')
+      .flush({
+        token: `header.${btoa(JSON.stringify({ role: 'Administrador' }))}.signature`,
+      });
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/panel');
   });
 });

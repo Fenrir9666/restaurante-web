@@ -3,7 +3,12 @@
     <span class="permission-code">403</span>
     <p class="eyebrow">Acceso restringido</p>
     <h1>Esta sección no está disponible para tu cuenta.</h1>
-    <p>Tu rol actual no tiene permiso para ver este contenido.</p>
+    <p>
+      @if (auth.usuario()?.nombre) {
+        Hola, <strong>{{ auth.usuario()?.nombre }}</strong>.
+      }
+      Tu rol actual (<strong>{{ auth.rol() }}</strong>) no tiene permiso para ver este contenido.
+    </p>
     <a class="permission-action" [routerLink]="auth.inicio()">Volver a mi pantalla</a>
   </section>
 </main>

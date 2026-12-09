@@ -3,7 +3,6 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { mensajeDeError } from '../../services/pedidos';
 import { MenuApi } from '../../services/menu-api';
 
 @Component({
@@ -37,7 +36,7 @@ export class PlatoForm implements OnInit {
     this.platos.obtener(this.id).subscribe({
       next: (plato) => this.form.patchValue(plato),
       error: (error: HttpErrorResponse) => {
-        this.error.set(mensajeDeError(error, 'cargar el plato'));
+        this.error.set(this.platos.mensajesDeError(error));
       },
     });
   }
@@ -62,7 +61,7 @@ export class PlatoForm implements OnInit {
           void this.router.navigate(['/admin/platos']);
         },
         error: (error: HttpErrorResponse) => {
-          this.error.set(mensajeDeError(error, 'guardar el plato'));
+          this.error.set(this.platos.mensajesDeError(error));
         },
       });
   }

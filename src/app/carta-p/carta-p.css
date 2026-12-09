@@ -13,8 +13,7 @@
   margin-bottom: 3rem;
 }
 
-.eyebrow,
-.menu-category {
+.eyebrow {
   margin: 0 0 0.65rem;
   color: var(--color-hoja);
   font-size: 0.78rem;
@@ -38,44 +37,74 @@
   font-size: 1.05rem;
 }
 
+.menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.menu-filters label {
+  display: grid;
+  min-width: min(100%, 220px);
+  gap: 0.4rem;
+  color: var(--color-petroleo);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.menu-filters input,
+.menu-filters select {
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-linea);
+  background: var(--color-blanco);
+  color: var(--color-tinta);
+  font: inherit;
+}
+
 .menu-list {
   border-top: 1px solid var(--color-linea);
 }
 
-.menu-item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 1.55rem 0;
-  border-bottom: 1px solid var(--color-linea);
+.order-summary {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 3px solid var(--color-petroleo);
+  background: var(--color-blanco);
 }
 
-.menu-category {
-  margin-bottom: 0.25rem;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.menu-item h2 {
+.order-summary h2 {
   margin: 0;
   color: var(--color-petroleo);
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-size: 1.6rem;
   font-weight: 500;
 }
 
-.menu-description {
-  max-width: 58ch;
-  margin: 0.35rem 0 0;
-  color: var(--color-muted);
+.order-summary ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
 }
 
-.menu-price {
-  padding-top: 1.35rem;
+.order-summary li,
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
   color: var(--color-tinta);
-  font-size: 1rem;
+}
+
+.order-total {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.order-total strong {
   white-space: nowrap;
 }
 
@@ -89,11 +118,10 @@
     width: min(100% - 2rem, 920px);
   }
 
-  .menu-item {
-    gap: 0.8rem;
+  .menu-filters {
+    flex-direction: column;
   }
-
-  .menu-price {
-    font-size: 0.9rem;
+  .menu-filters label {
+    min-width: 0;
   }
 }

@@ -1,0 +1,13 @@
+<article class="menu-item">
+  <div class="menu-item-copy">
+    <p class="menu-category">{{ plato().categoria }}</p>
+    <h2>{{ plato().nombre }}</h2>
+    <p class="menu-description">{{ plato().descripcion }}</p>
+  </div>
+  <div class="menu-item-actions">
+    <strong class="menu-price">
+      {{ plato().precio | currency: 'MXN' : 'symbol' : '1.2-2' }}
+    </strong>
+    <button type="button" class="menu-add" (click)="agregar.emit(plato())">Agregar</button>
+  </div>
+</article>

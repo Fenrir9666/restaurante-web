@@ -1,10 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Auth } from './auth';
 
 describe('Auth', () => {
@@ -58,11 +55,31 @@ describe('Auth', () => {
     localStorage.setItem('usuario', JSON.stringify({ correo: 'user@example.com' }));
 
     const auth = TestBed.inject(Auth);
+    const router = TestBed.inject(Router);
 
     expect(auth.estaLogueado()).toBe(false);
     expect(auth.usuario()).toBeNull();
     expect(localStorage.getItem('token')).toBeNull();
     expect(localStorage.getItem('expira')).toBeNull();
+    expect(router.url).toBe('/');
+  });
+
+  it('clears the session without navigating', () => {
+    localStorage.setItem('token', 'current-token');
+    localStorage.setItem('expira', new Date(Date.now() + 60_000).toISOString());
+    localStorage.setItem('usuario', JSON.stringify({ correo: 'user@example.com' }));
+
+    const auth = TestBed.inject(Auth);
+    const router = TestBed.inject(Router);
+
+    auth.limpiar();
+
+    expect(auth.token()).toBeNull();
+    expect(auth.usuario()).toBeNull();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('expira')).toBeNull();
+    expect(localStorage.getItem('usuario')).toBeNull();
+    expect(router.url).toBe('/');
   });
 
   it('exposes the token role and matches any allowed role', () => {

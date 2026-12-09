@@ -12,11 +12,35 @@
     <p class="admin-alert" role="alert">{{ error() }}</p>
   }
 
+  <section class="plato-filters" aria-label="Buscar y filtrar platos">
+    <label>
+      <span>Buscar plato</span>
+      <input
+        type="search"
+        name="busqueda"
+        placeholder="Nombre del plato"
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+      />
+    </label>
+    <label>
+      <span>Categoría</span>
+      <select name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)">
+        <option value="">Todas las categorías</option>
+        @for (nombreCategoria of categorias(); track nombreCategoria) {
+          <option [value]="nombreCategoria">{{ nombreCategoria }}</option>
+        }
+      </select>
+    </label>
+  </section>
+
   <section class="admin-table-panel" aria-label="Listado de platos">
     @if (cargando()) {
       <p class="table-message" role="status">Cargando platos…</p>
     } @else if (platos().length === 0) {
       <p class="table-message">No hay platos registrados.</p>
+    } @else if (filtrados().length === 0) {
+      <p class="table-message">No hay platos que coincidan con estos filtros.</p>
     } @else {
       <div class="table-scroll">
         <table>
@@ -30,30 +54,53 @@
             </tr>
           </thead>
           <tbody>
-            @for (plato of platos(); track plato.id) {
+            @for (plato of filtrados(); track plato.id) {
               <tr>
                 <td>
                   <strong>{{ plato.nombre }}</strong>
                   <span class="dish-description">{{ plato.descripcion }}</span>
                 </td>
                 <td>{{ plato.categoria }}</td>
-                <td class="price-cell">{{ plato.precio | currency:'MXN':'symbol':'1.2-2' }}</td>
+                <td class="price-cell">{{ plato.precio | currency }}</td>
                 <td>
-                  <span [class]="plato.disponible ? 'availability available' : 'availability unavailable'">
+                  <span
+                    [class]="
+                      plato.disponible ? 'availability available' : 'availability unavailable'
+                    "
+                  >
                     {{ plato.disponible ? 'Disponible' : 'No disponible' }}
                   </span>
                 </td>
                 <td>
                   <div class="row-actions">
-                    <a [routerLink]="['/admin/platos', plato.id]">Editar</a>
-                    <button
-                      type="button"
-                      class="delete-button"
-                      [disabled]="eliminandoId() !== null"
-                      (click)="eliminar(plato)"
-                    >
-                      {{ eliminandoId() === plato.id ? 'Eliminando…' : 'Eliminar' }}
-                    </button>
+                    @if (confirmarId() === plato.id) {
+                      <span>¿Eliminar?</span>
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="eliminandoId() !== null"
+                        (click)="eliminar(plato)"
+                      >
+                        {{ eliminandoId() === plato.id ? 'Eliminando…' : 'Sí' }}
+                      </button>
+                      <button
+                        type="button"
+                        [disabled]="eliminandoId() !== null"
+                        (click)="confirmarId.set(null)"
+                      >
+                        No
+                      </button>
+                    } @else {
+                      <a [routerLink]="['/admin/platos', plato.id]">Editar</a>
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="eliminandoId() !== null"
+                        (click)="confirmarId.set(plato.id)"
+                      >
+                        Eliminar
+                      </button>
+                    }
                   </div>
                 </td>
               </tr>

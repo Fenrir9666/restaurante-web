@@ -5,18 +5,53 @@
     <p>Platos preparados para disfrutar y compartir en la mesa.</p>
   </header>
 
+  <section class="menu-filters" aria-label="Buscar y filtrar platos">
+    <label>
+      <span>Buscar plato</span>
+      <input
+        type="search"
+        name="busqueda"
+        placeholder="Nombre del plato"
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+      />
+    </label>
+    <label>
+      <span>Categoría</span>
+      <select name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)">
+        <option value="">Todas las categorías</option>
+        @for (nombreCategoria of categorias(); track nombreCategoria) {
+          <option [value]="nombreCategoria">{{ nombreCategoria }}</option>
+        }
+      </select>
+    </label>
+  </section>
+
   <section class="menu-list" aria-label="Platos del restaurante">
-    @for (p of platos(); track p.id) {
-      <article class="menu-item">
-        <div class="menu-item-copy">
-          <p class="menu-category">{{ p.categoria }}</p>
-          <h2>{{ p.nombre }}</h2>
-          <p class="menu-description">{{ p.descripcion }}</p>
-        </div>
-        <strong class="menu-price">{{ p.precio | currency:'MXN':'symbol':'1.2-2' }}</strong>
-      </article>
+    @for (p of filtrados(); track p.id) {
+      <app-tarjeta-plato [plato]="p" (agregar)="agregarAlPedido($event)" />
     } @empty {
-      <p class="menu-empty" role="status">Consultando la carta…</p>
+      <p class="menu-empty" role="status">No hay platos que coincidan con estos filtros.</p>
     }
   </section>
+
+  <aside class="order-summary" aria-label="Resumen del pedido">
+    <h2>Tu pedido</h2>
+    @if (pedido().length === 0) {
+      <p class="menu-empty">Aún no has agregado platos.</p>
+    } @else {
+      <ul>
+        @for (plato of pedido(); track $index) {
+          <li>
+            <span>{{ plato.nombre }}</span>
+            <span>{{ plato.precio | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
+          </li>
+        }
+      </ul>
+    }
+    <p class="order-total">
+      <span>Total</span>
+      <strong>{{ total() | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+    </p>
+  </aside>
 </main>

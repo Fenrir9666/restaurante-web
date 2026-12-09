@@ -46,7 +46,7 @@ describe('rolGuard', () => {
 
     await router.navigateByUrl('/report');
 
-    expect(router.url).toBe('/login');
+    expect(router.url).toBe('/login?volver=%2Freport');
   });
 
   it('redirects a signed-in user without the required role to sin-permiso', async () => {

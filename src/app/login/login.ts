@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LoginCredenciales } from '../models/auth';
 import { Auth } from '../services/auth';
@@ -14,6 +14,7 @@ import { Auth } from '../services/auth';
 })
 export class Login {
   private readonly auth = inject(Auth);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   credenciales: LoginCredenciales = { correo: '', password: '' };
@@ -38,7 +39,10 @@ export class Login {
             return;
           }
 
-          void this.router.navigateByUrl(this.auth.inicio());
+          const volver = this.route.snapshot.queryParamMap.get('volver');
+          const destino =
+            volver?.startsWith('/') && !volver.startsWith('//') ? volver : this.auth.inicio();
+          void this.router.navigateByUrl(destino);
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(this.mensajeError(error));

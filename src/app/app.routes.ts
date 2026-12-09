@@ -17,6 +17,12 @@ import { SinPermiso } from './pages/sin-permiso/sin-permiso';
 import { authGuard } from './guards/auth.guard';
 import { rolGuard } from './guards/rol.guard';
 
+// Configuración reutilizable para rutas exclusivas de Administrador.
+const SoloAdmin = {
+  canActivate: [authGuard, rolGuard],
+  data: { roles: ['Administrador'] },
+};
+
 export const routes: Routes = [
   // Página principal.
   { path: '', component: Inicio },
@@ -50,48 +56,18 @@ export const routes: Routes = [
   },
 
   // Panel administrativo.
-  {
-    path: 'panel',
-    component: AdminPlatos,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
+  { path: 'panel', component: AdminPlatos, ...SoloAdmin },
 
   // Listado y formulario de administración de platos.
-  {
-    path: 'admin/platos',
-    component: AdminPlatos,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
-  {
-    path: 'admin/platos/nuevo',
-    component: PlatoForm,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
-  {
-    path: 'admin/platos/:id',
-    component: PlatoForm,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
+  { path: 'admin/platos', component: AdminPlatos, ...SoloAdmin },
+  { path: 'admin/platos/nuevo', component: PlatoForm, ...SoloAdmin },
+  { path: 'admin/platos/:id', component: PlatoForm, ...SoloAdmin },
 
   // Administración de categorías.
-  {
-    path: 'categorias',
-    component: Categoria,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
+  { path: 'categorias', component: Categoria, ...SoloAdmin },
 
   // Reportes: requiere que rolGuard confirme el rol Administrador.
-  {
-    path: 'reporte',
-    component: Reporte,
-    canActivate: [authGuard, rolGuard],
-    data: { roles: ['Administrador'] },
-  },
+  { path: 'reporte', component: Reporte, ...SoloAdmin },
 
   // Destino para usuarios autenticados sin el rol solicitado.
   { path: 'sin-permiso', component: SinPermiso, canActivate: [authGuard] },

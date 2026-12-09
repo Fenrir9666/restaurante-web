@@ -28,22 +28,18 @@ export class Auth {
     if (Array.isArray(rolUsuario)) {
       return rolUsuario.find((rol): rol is Rol => this.esRol(rol)) ?? null;
     }
-    return getTokenRoles(this.tokenActual()).find((rol): rol is Rol =>
-      this.esRol(rol),
-    ) ?? null;
+    return getTokenRoles(this.tokenActual()).find((rol): rol is Rol => this.esRol(rol)) ?? null;
   });
 
   login(credenciales: LoginCredenciales): Observable<LoginRespuesta> {
-    return this.http
-      .post<unknown>(`${this.url}/login`, credenciales)
-      .pipe(
-        map((respuesta) => this.normalizarRespuesta(respuesta)),
-        tap((respuesta) => {
-          if (respuesta.token) {
-            this.guardar(respuesta);
-          }
-        }),
-      );
+    return this.http.post<unknown>(`${this.url}/login`, credenciales).pipe(
+      map((respuesta) => this.normalizarRespuesta(respuesta)),
+      tap((respuesta) => {
+        if (respuesta.token) {
+          this.guardar(respuesta);
+        }
+      }),
+    );
   }
 
   token(): string | null {
@@ -63,7 +59,7 @@ export class Auth {
 
     const fechaExpiracion = Date.parse(expira);
     if (!Number.isFinite(fechaExpiracion) || fechaExpiracion <= Date.now()) {
-      this.salir();
+      this.limpiar();
       return false;
     }
 
@@ -75,8 +71,7 @@ export class Auth {
   }
 
   tieneRol(roles: readonly string[] | string, ...rolesAdicionales: string[]): boolean {
-    const permitidos =
-      typeof roles === 'string' ? [roles, ...rolesAdicionales] : roles;
+    const permitidos = typeof roles === 'string' ? [roles, ...rolesAdicionales] : roles;
     return permitidos.some((rol) => this.hasRole(rol));
   }
 
@@ -93,12 +88,16 @@ export class Auth {
     }
   }
 
-  salir(): void {
+  limpiar(): void {
     clearStoredToken();
     this.tokenActual.set(null);
     this.eliminarStorage('expira');
     this.eliminarStorage('usuario');
     this.usuario.set(null);
+  }
+
+  salir(): void {
+    this.limpiar();
     void this.router.navigateByUrl('/login');
   }
 
@@ -128,18 +127,10 @@ export class Auth {
       return { token: null, expira: null, usuario: null };
     }
 
-    const valorToken =
-      respuesta['token'] ??
-      respuesta['accessToken'] ??
-      respuesta['access_token'];
-    const token =
-      typeof valorToken === 'string' && valorToken.length > 0
-        ? valorToken
-        : null;
+    const valorToken = respuesta['token'] ?? respuesta['accessToken'] ?? respuesta['access_token'];
+    const token = typeof valorToken === 'string' && valorToken.length > 0 ? valorToken : null;
     const valorExpiracion = respuesta['expira'];
-    const usuario = this.esRegistro(respuesta['usuario'])
-      ? respuesta['usuario']
-      : null;
+    const usuario = this.esRegistro(respuesta['usuario']) ? respuesta['usuario'] : null;
 
     return {
       token,
@@ -162,9 +153,7 @@ export class Auth {
 
       const base64 = segmento.replace(/-/g, '+').replace(/_/g, '/');
       const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
-      const bytes = Uint8Array.from(binary, (character) =>
-        character.charCodeAt(0),
-      );
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
       const payload: unknown = JSON.parse(new TextDecoder().decode(bytes));
       if (!this.esRegistro(payload) || typeof payload['exp'] !== 'number') {
         return null;
@@ -199,9 +188,7 @@ export class Auth {
   }
 
   private leerStorage(clave: string): string | null {
-    return typeof localStorage === 'undefined'
-      ? null
-      : localStorage.getItem(clave);
+    return typeof localStorage === 'undefined' ? null : localStorage.getItem(clave);
   }
 
   private escribirStorage(clave: string, valor: string): void {
