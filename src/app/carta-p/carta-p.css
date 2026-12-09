@@ -28,6 +28,7 @@
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .menu-heading > p:last-child {
@@ -46,6 +47,7 @@
 
 .menu-filters label {
   display: grid;
+  flex: 1 1 220px;
   min-width: min(100%, 220px);
   gap: 0.4rem;
   color: var(--color-petroleo);
@@ -97,6 +99,7 @@
   gap: 1rem;
   margin: 0;
   color: var(--color-tinta);
+  overflow-wrap: anywhere;
 }
 
 .order-total {
@@ -122,6 +125,31 @@
     flex-direction: column;
   }
   .menu-filters label {
+    flex-basis: auto;
     min-width: 0;
   }
+}
+
+.order-summary-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.order-link:hover {
+  background: #24514e;
 }

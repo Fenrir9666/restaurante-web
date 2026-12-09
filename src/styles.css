@@ -27,6 +27,7 @@
 html {
   min-width: 320px;
   background: var(--color-piedra);
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
@@ -34,6 +35,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   background: var(--color-piedra);
   color: var(--color-tinta);
   font-family: var(--font-body);
@@ -47,6 +49,24 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+button {
+  min-height: 44px;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
 }
 
 button,
@@ -142,4 +162,12 @@ textarea:focus-visible {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+  .pedido-page input,
+  .pedido-page select,
+  .pedido-page button {
+    min-height: 44px;
+  }
 }

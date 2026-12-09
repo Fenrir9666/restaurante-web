@@ -45,5 +45,12 @@
         {{ cargando() ? 'Ingresando…' : 'Entrar a mi cuenta' }}
       </button>
     </form>
+
+    <p class="registration-link">
+      ¿No tienes cuenta?
+      <a [routerLink]="['/registro']" [queryParams]="volver ? { volver: volver } : {}">
+        Regístrate aquí
+      </a>
+    </p>
   </section>
 </main>

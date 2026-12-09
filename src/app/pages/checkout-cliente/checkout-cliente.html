@@ -1,0 +1,136 @@
+<main class="checkout-page">
+  <header class="checkout-heading">
+    <p class="eyebrow">Tu pedido</p>
+    <h1>Confirmar pedido</h1>
+    <p>Revisa tus platos y dinos cómo prefieres recibirlos.</p>
+  </header>
+
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="checkout-grid">
+    <section class="checkout-panel" aria-labelledby="cart-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Resumen</p>
+          <h2 id="cart-title">Tus platos ({{ carrito.cantidad() }})</h2>
+        </div>
+        <a class="text-link" routerLink="/carta">Volver a la carta</a>
+      </div>
+
+      @if (carrito.items().length === 0) {
+        <p class="empty-message">
+          Tu carrito está vacío. <a routerLink="/carta">Explora la carta</a>.
+        </p>
+      } @else {
+        <div class="checkout-items">
+          @for (item of carrito.items(); track item.plato.id) {
+            <article class="checkout-item">
+              <div class="item-info">
+                <h3>{{ item.plato.nombre }}</h3>
+                <p>{{ item.plato.precio | currency: 'MXN' : 'symbol' : '1.2-2' }} por plato</p>
+              </div>
+              <div class="item-controls" [attr.aria-label]="'Cantidad de ' + item.plato.nombre">
+                <button
+                  type="button"
+                  [attr.aria-label]="'Quitar una unidad de ' + item.plato.nombre"
+                  (click)="cambiarCantidad(item.plato.id, -1)"
+                >
+                  −
+                </button>
+                <span>{{ item.cantidad }}</span>
+                <button
+                  type="button"
+                  [attr.aria-label]="'Agregar una unidad de ' + item.plato.nombre"
+                  (click)="cambiarCantidad(item.plato.id, 1)"
+                >
+                  +
+                </button>
+                <button type="button" class="remove-item" (click)="carrito.quitar(item.plato.id)">
+                  Quitar
+                </button>
+              </div>
+              <strong class="item-subtotal">
+                {{ item.plato.precio * item.cantidad | currency: 'MXN' : 'symbol' : '1.2-2' }}
+              </strong>
+            </article>
+          }
+        </div>
+      }
+
+      <p class="checkout-total">
+        <span>Total</span>
+        <strong>{{ carrito.total() | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+      </p>
+    </section>
+
+    <section class="checkout-panel" aria-labelledby="delivery-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Entrega</p>
+          <h2 id="delivery-title">¿Cómo lo recibirás?</h2>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="confirmarPedido()" novalidate>
+        <div class="form-field">
+          <label for="tipo-pedido">Modalidad</label>
+          <select id="tipo-pedido" formControlName="tipoPedido">
+            <option value="Domicilio">A domicilio</option>
+            <option value="ParaLlevar">Para llevar</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="telefono-contacto">Teléfono de contacto</label>
+          <input
+            id="telefono-contacto"
+            type="tel"
+            autocomplete="tel"
+            formControlName="telefonoContacto"
+          />
+          @if (form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid) {
+            <small class="field-error">Ingresa un teléfono válido.</small>
+          }
+        </div>
+
+        @if (form.controls.tipoPedido.value === 'Domicilio') {
+          <div class="form-field">
+            <label for="direccion-entrega">Dirección de entrega</label>
+            <textarea
+              id="direccion-entrega"
+              autocomplete="street-address"
+              formControlName="direccionEntrega"
+              rows="3"
+              required
+            ></textarea>
+            @if (
+              form.controls.direccionEntrega.touched && !form.controls.direccionEntrega.value.trim()
+            ) {
+              <small class="field-error">La dirección es necesaria para la entrega.</small>
+            }
+          </div>
+        }
+
+        <div class="form-field">
+          <label for="notas">Notas <span>(opcional)</span></label>
+          <textarea
+            id="notas"
+            formControlName="notas"
+            rows="3"
+            placeholder="Ej. Timbre dañado, llamar al llegar"
+          ></textarea>
+        </div>
+
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="guardando() || carrito.items().length === 0"
+        >
+          {{ guardando() ? 'Confirmando…' : 'Confirmar pedido' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

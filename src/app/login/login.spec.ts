@@ -21,6 +21,7 @@ describe('Login', () => {
           { path: 'panel', component: RouteStub },
           { path: 'mesero', component: RouteStub },
           { path: 'cocina', component: RouteStub },
+          { path: 'mis-pedidos', component: RouteStub },
           { path: 'reporte', component: RouteStub },
         ]),
       ],
@@ -133,5 +134,23 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/panel');
+  });
+
+  it('routes client accounts to their order history', async () => {
+    const fixture = TestBed.createComponent(Login);
+    fixture.componentInstance.credenciales = {
+      correo: 'cliente@example.com',
+      password: 'password123',
+    };
+
+    fixture.componentInstance.iniciarSesion();
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://localhost:5007/auth/login')
+      .flush({
+        token: `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`,
+      });
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/mis-pedidos');
   });
 });

@@ -101,6 +101,7 @@ describe('Auth', () => {
       { rol: 'Administrador', ruta: '/panel' },
       { rol: 'Mesero', ruta: '/mesero' },
       { rol: 'Cocina', ruta: '/cocina' },
+      { rol: 'Cliente', ruta: '/mis-pedidos' },
     ];
 
     for (const caso of casos) {
@@ -109,5 +110,77 @@ describe('Auth', () => {
       httpTesting.expectOne('http://localhost:5007/auth/login').flush({ token });
       expect(auth.inicio()).toBe(caso.ruta);
     }
+  });
+
+  it('registers a client and stores the returned session', () => {
+    const auth = TestBed.inject(Auth);
+    const datos = {
+      nombre: 'Ana',
+      correo: 'ana@example.com',
+      password: 'password123',
+      telefono: '5551234567',
+      direccion: 'Calle 1',
+    };
+    let response: unknown;
+
+    auth.registrarCliente(datos).subscribe((result) => {
+      response = result;
+    });
+
+    const token = `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`;
+    const usuario = {
+      nombre: 'Ana',
+      correo: 'ana@example.com',
+      rol: 'Cliente',
+    };
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://localhost:5007/auth/registro-cliente')
+      .flush({ token, usuario });
+
+    expect(response).toEqual({ token, expira: null, usuario });
+    expect(auth.rol()).toBe('Cliente');
+    expect(localStorage.getItem('token')).toBe(token);
+    expect(JSON.parse(localStorage.getItem('usuario') ?? 'null')).toEqual(usuario);
+  });
+
+  it('recognizes the client role from the stored user profile', () => {
+    localStorage.setItem('token', 'token-without-role-claim');
+    localStorage.setItem('usuario', JSON.stringify({ nombre: 'Ana', rol: 'Cliente' }));
+    const auth = TestBed.inject(Auth);
+
+    expect(auth.rol()).toBe('Cliente');
+    expect(auth.hasRole('Cliente')).toBe(true);
+  });
+
+  it('updates and persists the current client profile', () => {
+    const token = `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`;
+    localStorage.setItem('token', token);
+    localStorage.setItem(
+      'usuario',
+      JSON.stringify({ nombre: 'Ana', correo: 'ana@example.com', rol: 'Cliente' }),
+    );
+    const auth = TestBed.inject(Auth);
+    const datos = {
+      nombre: 'Ana Pérez',
+      telefono: '5551234567',
+      direccion: 'Calle 2',
+    };
+
+    auth.actualizarPerfil(datos).subscribe();
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      'http://localhost:5007/auth/perfil',
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(datos);
+    request.flush(datos);
+
+    expect(auth.usuario()).toEqual({
+      nombre: 'Ana Pérez',
+      correo: 'ana@example.com',
+      rol: 'Cliente',
+      telefono: '5551234567',
+      direccion: 'Calle 2',
+    });
+    expect(JSON.parse(localStorage.getItem('usuario') ?? 'null')).toEqual(auth.usuario());
   });
 });

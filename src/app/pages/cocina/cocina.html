@@ -29,14 +29,32 @@
             <article class="order-card">
               <div class="order-card-heading">
                 <span>Pedido #{{ pedido.id }}</span>
-                <strong>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</strong>
+                <strong>
+                  {{ modalidad(pedido) }}
+                </strong>
               </div>
+              @if (pedido.mesaNumero === null) {
+                <div class="order-meta">
+                  @if (pedido.clienteNombre) {
+                    <p><strong>Cliente:</strong> {{ pedido.clienteNombre }}</p>
+                  }
+                  @if (pedido.telefonoContacto) {
+                    <p><strong>Teléfono:</strong> {{ pedido.telefonoContacto }}</p>
+                  }
+                  @if (pedido.direccionEntrega) {
+                    <p><strong>Dirección:</strong> {{ pedido.direccionEntrega }}</p>
+                  }
+                  @if (pedido.notas) {
+                    <p><strong>Nota:</strong> {{ pedido.notas }}</p>
+                  }
+                </div>
+              }
               <p class="order-time">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
               <ul>
                 @for (detalle of pedido.detalles; track detalle.id) {
                   <li>
                     <strong>{{ detalle.cantidad }} × {{ detalle.plato }}</strong>
-                    <span>{{ detalle.subtotal | currency:'MXN':'symbol':'1.2-2' }}</span>
+                    <span>{{ detalle.subtotal | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
                   </li>
                 }
               </ul>
@@ -49,7 +67,9 @@
                 >
                   {{ actualizandoId() === pedido.id ? 'Iniciando…' : 'Empezar' }}
                 </button>
-              } @else if (columna.estado === 'EnPreparacion' && auth.tieneRol(['Cocina', 'Administrador'])) {
+              } @else if (
+                columna.estado === 'EnPreparacion' && auth.tieneRol(['Cocina', 'Administrador'])
+              ) {
                 <button
                   type="button"
                   [disabled]="actualizandoId() !== null"

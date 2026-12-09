@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MenuApi } from '../../services/menu-api';
+import { mensajeDeError } from '../../services/http-error';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -36,7 +37,7 @@ export class PlatoForm implements OnInit {
     this.platos.obtener(this.id).subscribe({
       next: (plato) => this.form.patchValue(plato),
       error: (error: HttpErrorResponse) => {
-        this.error.set(this.platos.mensajesDeError(error));
+        this.error.set(mensajeDeError(error, 'cargar el plato'));
       },
     });
   }
@@ -50,20 +51,17 @@ export class PlatoForm implements OnInit {
     this.guardando.set(true);
     this.error.set('');
     const datos = this.form.getRawValue();
-    const peticion = this.id === null
-      ? this.platos.crear(datos)
-      : this.platos.actualizar(this.id, datos);
+    const peticion =
+      this.id === null ? this.platos.crear(datos) : this.platos.actualizar(this.id, datos);
 
-    peticion
-      .pipe(finalize(() => this.guardando.set(false)))
-      .subscribe({
-        next: () => {
-          void this.router.navigate(['/admin/platos']);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.error.set(this.platos.mensajesDeError(error));
-        },
-      });
+    peticion.pipe(finalize(() => this.guardando.set(false))).subscribe({
+      next: () => {
+        void this.router.navigate(['/admin/platos']);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(mensajeDeError(error, 'guardar el plato'));
+      },
+    });
   }
 
   private leerId(): number | null {

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { MenuApi } from '../services/menu-api';
 import { PedidoApi } from '../services/pedido-api';
@@ -12,7 +13,8 @@ describe('Pedido', () => {
     await TestBed.configureTestingModule({
       imports: [Pedido],
       providers: [
-        { provide: MenuApi, useValue: { platos: () => of([]) } },
+        provideRouter([]),
+        { provide: MenuApi, useValue: { listar: () => of([]) } },
         { provide: PedidoApi, useValue: { listar: () => of([]) } },
       ],
     }).compileComponents();

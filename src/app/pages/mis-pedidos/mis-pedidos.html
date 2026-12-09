@@ -1,0 +1,142 @@
+<main class="my-orders-page">
+  <header class="orders-heading">
+    <div>
+      <p class="eyebrow">Tu cuenta</p>
+      <h1>Mis pedidos</h1>
+      <p>Consulta el estado de tus pedidos y administra tus datos de entrega.</p>
+    </div>
+    <a class="action-link" routerLink="/carta">Pedir nuevamente</a>
+  </header>
+
+  @if (pedidoConfirmado()) {
+    <p class="notice success" role="status">¡Pedido confirmado! Puedes seguir su avance aquí.</p>
+  }
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  } @else if (exito()) {
+    <p class="notice success" role="status">{{ exito() }}</p>
+  }
+
+  <section class="orders-panel" aria-labelledby="orders-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Historial</p>
+        <h2 id="orders-title">Tus pedidos recientes</h2>
+      </div>
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="cargando()"
+        (click)="cargarPedidos()"
+      >
+        {{ cargando() ? 'Actualizando…' : 'Actualizar' }}
+      </button>
+    </div>
+
+    @if (cargando() && pedidos().length === 0) {
+      <p class="empty-message" role="status">Cargando tus pedidos…</p>
+    } @else if (pedidos().length === 0) {
+      <p class="empty-message">
+        Aún no tienes pedidos. <a routerLink="/carta">Explora la carta</a> para comenzar.
+      </p>
+    } @else {
+      <div class="orders-list">
+        @for (pedido of pedidos(); track pedido.id) {
+          <article class="order-card">
+            <header class="order-card-heading">
+              <div>
+                <p class="eyebrow">Pedido #{{ pedido.id }}</p>
+                <h3>{{ modalidad(pedido) }}</h3>
+                <p class="order-date">{{ pedido.fecha | date: 'medium' }}</p>
+              </div>
+              <span [class]="'status-badge ' + claseEstado(pedido.estado)">
+                {{ pedido.estado }}
+              </span>
+            </header>
+
+            @if (pedido.tipoPedido === 'Domicilio' && pedido.direccionEntrega) {
+              <p class="order-meta"><strong>Dirección:</strong> {{ pedido.direccionEntrega }}</p>
+            }
+            @if (pedido.telefonoContacto) {
+              <p class="order-meta"><strong>Teléfono:</strong> {{ pedido.telefonoContacto }}</p>
+            }
+            @if (pedido.notas) {
+              <p class="order-notes"><strong>Nota:</strong> {{ pedido.notas }}</p>
+            }
+
+            <ul class="detail-list">
+              @for (detalle of pedido.detalles; track detalle.id) {
+                <li>
+                  <span>{{ detalle.cantidad }} × {{ detalle.plato }}</span>
+                  <span>{{ detalle.subtotal | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+
+            <footer class="order-card-footer">
+              <span>Total</span>
+              <strong>{{ pedido.total | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+              @if (pedido.estado === 'Pendiente') {
+                <button
+                  type="button"
+                  class="cancel-button"
+                  [disabled]="cancelandoId() !== null"
+                  (click)="cancelarPedido(pedido)"
+                >
+                  {{ cancelandoId() === pedido.id ? 'Cancelando…' : 'Cancelar pedido' }}
+                </button>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="profile-panel" aria-labelledby="profile-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Perfil</p>
+        <h2 id="profile-title">Mis datos de entrega</h2>
+      </div>
+    </div>
+
+    @if (errorPerfil()) {
+      <p class="notice error" role="alert">{{ errorPerfil() }}</p>
+    } @else if (perfilActualizado()) {
+      <p class="notice success" role="status">{{ perfilActualizado() }}</p>
+    }
+
+    <form [formGroup]="perfilForm" (ngSubmit)="actualizarPerfil()" novalidate>
+      <div class="form-field">
+        <label for="perfil-nombre">Nombre</label>
+        <input id="perfil-nombre" type="text" autocomplete="name" formControlName="nombre" />
+        @if (perfilForm.controls.nombre.touched && perfilForm.controls.nombre.invalid) {
+          <small class="field-error">Ingresa tu nombre.</small>
+        }
+      </div>
+      <div class="form-field">
+        <label for="perfil-telefono">Teléfono</label>
+        <input id="perfil-telefono" type="tel" autocomplete="tel" formControlName="telefono" />
+        @if (perfilForm.controls.telefono.touched && perfilForm.controls.telefono.invalid) {
+          <small class="field-error">Ingresa un teléfono válido.</small>
+        }
+      </div>
+      <div class="form-field">
+        <label for="perfil-direccion">Dirección</label>
+        <textarea
+          id="perfil-direccion"
+          autocomplete="street-address"
+          formControlName="direccion"
+          rows="3"
+        ></textarea>
+        @if (perfilForm.controls.direccion.touched && perfilForm.controls.direccion.invalid) {
+          <small class="field-error">Ingresa una dirección.</small>
+        }
+      </div>
+      <button class="primary-button" type="submit" [disabled]="guardandoPerfil()">
+        {{ guardandoPerfil() ? 'Guardando…' : 'Guardar mis datos' }}
+      </button>
+    </form>
+  </section>
+</main>

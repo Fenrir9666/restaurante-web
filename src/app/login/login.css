@@ -133,6 +133,18 @@
   color: #762f2a;
 }
 
+.registration-link {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.registration-link a {
+  color: var(--color-petroleo);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 700px) {
   .login-page {
     width: min(100% - 2rem, 520px);

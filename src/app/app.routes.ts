@@ -29,6 +29,11 @@ export const routes: Routes = [
 
   // Formulario para iniciar sesión.
   { path: 'login', component: Login },
+  {
+    path: 'registro',
+    loadComponent: () =>
+      import('./pages/registro-cliente/registro-cliente').then((module) => module.RegistroCliente),
+  },
 
   // Carta de platos (pública).
   { path: 'carta', component: CartaP },
@@ -39,6 +44,20 @@ export const routes: Routes = [
     component: Pedido,
     canActivate: [authGuard, rolGuard],
     data: { roles: ['Administrador', 'Mesero', 'Cocina'] },
+  },
+  {
+    path: 'confirmar-pedido',
+    loadComponent: () =>
+      import('./pages/checkout-cliente/checkout-cliente').then((module) => module.CheckoutCliente),
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Cliente'] },
+  },
+  {
+    path: 'mis-pedidos',
+    loadComponent: () =>
+      import('./pages/mis-pedidos/mis-pedidos').then((module) => module.MisPedidos),
+    canActivate: [authGuard, rolGuard],
+    data: { roles: ['Cliente'] },
   },
 
   // Vistas de trabajo para los roles que operan pedidos.

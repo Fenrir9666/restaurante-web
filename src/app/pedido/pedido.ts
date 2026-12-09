@@ -4,10 +4,12 @@ import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription, finalize } from 'rxjs';
 import { Plato } from '../models/plato';
-import { ESTADOS_PEDIDO, EstadoPedido, PedidoRespuesta } from '../models/pedido';
+import { ESTADOS_PEDIDO, EstadoPedido, modalidadPedido, PedidoRespuesta } from '../models/pedido';
 import { MenuApi } from '../services/menu-api';
 import { PedidoApi } from '../services/pedido-api';
-import { mensajeDeError } from '../services/pedidos';
+import { mensajeDeError } from '../services/http-error';
+import { RouterLink } from '@angular/router';
+import { Carrito } from '../services/carrito';
 
 interface LineaPedido {
   platoId: number | null;
@@ -21,7 +23,7 @@ interface ResumenLinea extends LineaPedido {
 }
 
 @Component({
-  imports: [CurrencyPipe, FormsModule],
+  imports: [CurrencyPipe, FormsModule, RouterLink],
   selector: 'app-pedido',
   styleUrl: './pedido.css',
   templateUrl: './pedido.html',
@@ -33,12 +35,11 @@ export class Pedido implements OnDestroy {
   private solicitudPedidos?: Subscription;
 
   readonly estados = ESTADOS_PEDIDO;
+  readonly carrito = inject(Carrito);
   readonly platos = signal<Plato[]>([]);
   readonly pedidos = signal<PedidoRespuesta[]>([]);
   readonly lineas = signal<LineaPedido[]>([{ platoId: null, cantidad: 1 }]);
-  readonly platosDisponibles = computed(() =>
-    this.platos().filter((plato) => plato.disponible),
-  );
+  readonly platosDisponibles = computed(() => this.platos().filter((plato) => plato.disponible));
   readonly resumen = computed<ResumenLinea[]>(() => {
     const platos = this.platos();
     return this.lineas().flatMap((linea, indice) => {
@@ -47,17 +48,17 @@ export class Pedido implements OnDestroy {
         return [];
       }
 
-      return [{
-        ...linea,
-        indice,
-        plato,
-        subtotal: plato.precio * linea.cantidad,
-      }];
+      return [
+        {
+          ...linea,
+          indice,
+          plato,
+          subtotal: plato.precio * linea.cantidad,
+        },
+      ];
     });
   });
-  readonly total = computed(() =>
-    this.resumen().reduce((suma, linea) => suma + linea.subtotal, 0),
-  );
+  readonly total = computed(() => this.resumen().reduce((suma, linea) => suma + linea.subtotal, 0));
 
   fechaSeleccionada = this.fechaLocalActual();
   mesaId: number | null = null;
@@ -88,6 +89,20 @@ export class Pedido implements OnDestroy {
     this.lineas.update((lineas) => [...lineas, { platoId: null, cantidad: 1 }]);
   }
 
+  cargarDesdeCarrito(): void {
+    const items = this.carrito.items();
+    if (items.length === 0) {
+      return;
+    }
+
+    this.lineas.set(
+      items.map((item) => ({
+        platoId: item.plato.id,
+        cantidad: item.cantidad,
+      })),
+    );
+  }
+
   quitarLinea(indice: number): void {
     this.lineas.update((lineas) =>
       lineas.length > 1 ? lineas.filter((_, i) => i !== indice) : lineas,
@@ -97,18 +112,20 @@ export class Pedido implements OnDestroy {
   actualizarPlato(indice: number, platoId: number | string | null): void {
     const id = platoId === null || platoId === '' ? null : Number(platoId);
     this.lineas.update((lineas) =>
-      lineas.map((linea, i) => i === indice
-        ? { ...linea, platoId: id !== null && Number.isInteger(id) ? id : null }
-        : linea),
+      lineas.map((linea, i) =>
+        i === indice
+          ? { ...linea, platoId: id !== null && Number.isInteger(id) ? id : null }
+          : linea,
+      ),
     );
   }
 
   actualizarCantidad(indice: number, cantidad: number | string | null): void {
     const valor = cantidad === null || cantidad === '' ? 0 : Number(cantidad);
     this.lineas.update((lineas) =>
-      lineas.map((linea, i) => i === indice
-        ? { ...linea, cantidad: Number.isFinite(valor) ? valor : 0 }
-        : linea),
+      lineas.map((linea, i) =>
+        i === indice ? { ...linea, cantidad: Number.isFinite(valor) ? valor : 0 } : linea,
+      ),
     );
   }
 
@@ -122,22 +139,19 @@ export class Pedido implements OnDestroy {
     }
 
     const lineas = this.lineas();
-    const platosDisponibles = new Set(
-      this.platosDisponibles().map((plato) => plato.id),
-    );
+    const platosDisponibles = new Set(this.platosDisponibles().map((plato) => plato.id));
     const items = lineas.flatMap((linea) =>
-      linea.platoId === null
-        ? []
-        : [{ platoId: linea.platoId, cantidad: linea.cantidad }],
+      linea.platoId === null ? [] : [{ platoId: linea.platoId, cantidad: linea.cantidad }],
     );
 
     if (
       items.length === 0 ||
       items.length !== lineas.length ||
-      items.some((item) =>
-        !platosDisponibles.has(item.platoId) ||
-        !Number.isInteger(item.cantidad) ||
-        item.cantidad < 1,
+      items.some(
+        (item) =>
+          !platosDisponibles.has(item.platoId) ||
+          !Number.isInteger(item.cantidad) ||
+          item.cantidad < 1,
       )
     ) {
       this.errorAccion.set('Agrega al menos un plato disponible con cantidad válida.');
@@ -180,9 +194,7 @@ export class Pedido implements OnDestroy {
       .subscribe({
         next: (actualizado) => {
           this.pedidos.update((actuales) =>
-            actuales.map((actual) =>
-              actual.id === actualizado.id ? actualizado : actual,
-            ),
+            actuales.map((actual) => (actual.id === actualizado.id ? actualizado : actual)),
           );
           this.exito.set(`El pedido #${actualizado.id} ahora está ${actualizado.estado}.`);
         },
@@ -197,19 +209,23 @@ export class Pedido implements OnDestroy {
     return pedido.id;
   }
 
+  modalidad(pedido: PedidoRespuesta): string {
+    return modalidadPedido(pedido);
+  }
+
   cargarPlatos(): void {
     this.errorPlatos.set('');
     this.cargandoPlatos.set(true);
     const solicitud = this.menuApi
-      .platos()
+      .listar()
       .pipe(finalize(() => this.cargandoPlatos.set(false)))
       .subscribe({
-      next: (platos) => {
-        this.platos.set(platos);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.errorPlatos.set(mensajeDeError(error, 'cargar el menú'));
-      },
+        next: (platos) => {
+          this.platos.set(platos);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorPlatos.set(mensajeDeError(error, 'cargar el menú'));
+        },
       });
     this.solicitudes.add(solicitud);
   }

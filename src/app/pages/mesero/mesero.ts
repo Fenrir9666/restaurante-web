@@ -2,9 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, switchMap, timer } from 'rxjs';
-import { ESTADOS_TABLERO, EstadoTablero, PedidoRespuesta } from '../../models/pedido';
+import {
+  ESTADOS_TABLERO,
+  EstadoTablero,
+  modalidadPedido,
+  PedidoRespuesta,
+} from '../../models/pedido';
 import { Auth } from '../../services/auth';
-import { mensajeDeError, Pedidos } from '../../services/pedidos';
+import { mensajeDeError } from '../../services/http-error';
+import { Pedidos } from '../../services/pedidos';
 
 interface ColumnaPedidos {
   estado: EstadoTablero;
@@ -33,6 +39,10 @@ export class Mesero {
   readonly actualizandoId = signal<number | null>(null);
   readonly error = signal('');
   readonly exito = signal('');
+
+  modalidad(pedido: PedidoRespuesta): string {
+    return modalidadPedido(pedido);
+  }
 
   constructor() {
     timer(0, 10_000)
@@ -67,7 +77,7 @@ export class Mesero {
       .subscribe({
         next: (actualizado) => {
           this.pedidos.update((pedidos) =>
-            pedidos.map((item) => item.id === actualizado.id ? actualizado : item),
+            pedidos.map((item) => (item.id === actualizado.id ? actualizado : item)),
           );
           this.exito.set(`Pedido #${actualizado.id}: ${actualizado.estado}.`);
         },

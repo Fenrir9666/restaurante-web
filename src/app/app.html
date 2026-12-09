@@ -1,32 +1,104 @@
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" routerLink="/">
-      <span class="brand-mark" aria-hidden="true">ITQ</span>
-      <span>Restaurante ITQ</span>
-    </a>
-    <nav class="site-nav" aria-label="Navegación principal">
-      <a routerLink="/">Inicio</a>
-      <a routerLink="/carta">Carta</a>
-      @if (estaAutenticado && tieneRol(['Administrador', 'Mesero', 'Cocina'])) {
-        <a routerLink="/pedido">Pedidos</a>
-      }
-      @if (esAdministrador) {
-        <a routerLink="/panel">Panel</a>
-        <a routerLink="/admin/platos">Platos</a>
-        <a routerLink="/categorias">Categorías</a>
-        <a routerLink="/reporte">Reporte</a>
-      }
-      @if (tieneRol(['Mesero', 'Administrador'])) {
-        <a routerLink="/mesero">Mesero</a>
-      }
-      @if (tieneRol(['Cocina', 'Administrador'])) {
-        <a routerLink="/cocina">Cocina</a>
-      }
-      @if (estaAutenticado) {
-        <button class="nav-action" type="button" (click)="salir()">Cerrar sesión</button>
-      } @else {
-        <a routerLink="/login">Iniciar sesión</a>
-      }
+    <div class="header-primary">
+      <a class="brand" routerLink="/" (click)="cerrarMenu()">
+        <span class="brand-mark" aria-hidden="true">ITQ</span>
+        <span>Restaurante ITQ</span>
+      </a>
+      <a
+        class="cart-link mobile-cart-link"
+        [routerLink]="rutaCarrito"
+        [attr.aria-label]="'Abrir carrito (' + carrito.cantidad() + ' platos)'"
+        (click)="cerrarMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6" />
+          <circle cx="10" cy="20" r="1" />
+          <circle cx="18" cy="20" r="1" />
+        </svg>
+        <span class="sr-only">Carrito</span>
+        @if (carrito.cantidad() > 0) {
+          <span class="cart-count">{{ carrito.cantidad() }}</span>
+        }
+      </a>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-controls="primary-navigation"
+        [attr.aria-expanded]="menuAbierto()"
+        [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenu()"
+      >
+        @if (menuAbierto()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        }
+      </button>
+    </div>
+
+    <nav
+      id="primary-navigation"
+      class="site-nav"
+      [class.is-open]="menuAbierto()"
+      aria-label="Navegación principal"
+    >
+      <div class="nav-links">
+        <a routerLink="/" (click)="cerrarMenu()">Inicio</a>
+        <a routerLink="/carta" (click)="cerrarMenu()">Carta</a>
+        @if (esPersonal) {
+          <a routerLink="/pedido" (click)="cerrarMenu()">Pedidos</a>
+        }
+        @if (esAdministrador) {
+          <a routerLink="/panel" (click)="cerrarMenu()">Panel</a>
+          <a routerLink="/admin/platos" (click)="cerrarMenu()">Administrar platos</a>
+          <a routerLink="/categorias" (click)="cerrarMenu()">Categorías</a>
+          <a routerLink="/reporte" (click)="cerrarMenu()">Reporte</a>
+        }
+        @if (tieneRol(['Mesero', 'Administrador'])) {
+          <a routerLink="/mesero" (click)="cerrarMenu()">Mesero</a>
+        }
+        @if (tieneRol(['Cocina', 'Administrador'])) {
+          <a routerLink="/cocina" (click)="cerrarMenu()">Cocina</a>
+        }
+      </div>
+
+      <div class="account-links">
+        <a
+          class="cart-link desktop-cart-link"
+          [routerLink]="rutaCarrito"
+          [attr.aria-label]="'Abrir carrito (' + carrito.cantidad() + ' platos)'"
+          (click)="cerrarMenu()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6" />
+            <circle cx="10" cy="20" r="1" />
+            <circle cx="18" cy="20" r="1" />
+          </svg>
+          <span>Carrito</span>
+          @if (carrito.cantidad() > 0) {
+            <span class="cart-count">{{ carrito.cantidad() }}</span>
+          }
+        </a>
+        @if (esCliente) {
+          <a routerLink="/mis-pedidos" (click)="cerrarMenu()">Mis pedidos</a>
+          <span class="account-name">{{ auth.usuario()?.nombre || 'Cliente' }}</span>
+          <button class="nav-action" type="button" (click)="salir(); cerrarMenu()">
+            Cerrar sesión
+          </button>
+        } @else if (estaAutenticado) {
+          <button class="nav-action" type="button" (click)="salir(); cerrarMenu()">
+            Cerrar sesión
+          </button>
+        } @else {
+          <a routerLink="/login" (click)="cerrarMenu()">Iniciar sesión</a>
+          <a class="register-link" routerLink="/registro" (click)="cerrarMenu()"> Registrarse </a>
+        }
+      </div>
     </nav>
   </div>
 </header>

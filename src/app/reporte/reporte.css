@@ -45,7 +45,7 @@
 
 .date-filter {
   display: grid;
-  min-width: 300px;
+  min-width: min(100%, 300px);
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 0.5rem;
@@ -156,6 +156,7 @@
 
 table {
   width: 100%;
+  min-width: 480px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -250,6 +251,7 @@ th:not(:first-child) {
 
   .date-filter {
     width: 100%;
+    min-width: 0;
   }
 
   .summary {

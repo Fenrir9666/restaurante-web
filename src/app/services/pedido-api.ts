@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   CambiarEstadoPedidoDto,
   CrearPedido,
+  CrearPedidoCliente,
   PedidoRespuesta,
 } from '../models/pedido';
 
@@ -16,21 +17,27 @@ export class PedidoApi {
     return this.http.get<PedidoRespuesta[]>(this.pedidosUrl, { params });
   }
 
+  misPedidos() {
+    return this.http.get<PedidoRespuesta[]>(`${this.pedidosUrl}/mis-pedidos`);
+  }
+
   crear(pedido: CrearPedido) {
     return this.http.post<PedidoRespuesta>(this.pedidosUrl, pedido);
   }
 
+  crearCliente(pedido: CrearPedidoCliente) {
+    return this.http.post<PedidoRespuesta>(this.pedidosUrl, pedido);
+  }
+
+  cancelarPedido(id: number) {
+    return this.http.patch<PedidoRespuesta>(`${this.pedidosUrl}/${id}/cancelar`, {});
+  }
+
   cambiarEstado(id: number, estado: CambiarEstadoPedidoDto['estado']) {
-    return this.http.patch<PedidoRespuesta>(
-      `${this.pedidosUrl}/${id}/estado`,
-      { estado },
-    );
+    return this.http.patch<PedidoRespuesta>(`${this.pedidosUrl}/${id}/estado`, { estado });
   }
 
   avanzar(id: number) {
-    return this.http.patch<PedidoRespuesta>(
-      `${this.pedidosUrl}/${id}/avanzar`,
-      {},
-    );
+    return this.http.patch<PedidoRespuesta>(`${this.pedidosUrl}/${id}/avanzar`, {});
   }
 }

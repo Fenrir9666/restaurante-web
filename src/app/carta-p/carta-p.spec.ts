@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Plato } from '../models/plato';
 import { MenuApi } from '../services/menu-api';
@@ -31,7 +33,11 @@ describe('CartaP', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CartaP],
-      providers: [{ provide: MenuApi, useValue: { platos: () => of(platos) } }],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        { provide: MenuApi, useValue: { listar: () => of(platos) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CartaP);
@@ -43,7 +49,7 @@ describe('CartaP', () => {
     expect(component).toBeTruthy();
   });
 
-  it('filters by name and category and updates the order total from the card', () => {
+  it('filters dishes and adds them to the shared cart from the card', () => {
     component.busqueda.set('sopa');
     expect(component.filtrados().map((plato) => plato.id)).toEqual([1]);
 
@@ -56,7 +62,8 @@ describe('CartaP', () => {
     const addButton: HTMLButtonElement = fixture.nativeElement.querySelector('.menu-add');
     addButton.click();
 
-    expect(component.pedido()).toEqual([platos[0]]);
-    expect(component.total()).toBe(80);
+    expect(component.carrito.items()).toEqual([{ plato: platos[0], cantidad: 1 }]);
+    expect(component.carrito.cantidad()).toBe(1);
+    expect(component.carrito.total()).toBe(80);
   });
 });

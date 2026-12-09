@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { Plato } from '../models/plato';
+import { Carrito } from './carrito';
+
+describe('Carrito', () => {
+  let service: Carrito;
+  const plato: Plato = {
+    id: 1,
+    nombre: 'Sopa',
+    descripcion: 'Del día',
+    precio: 45,
+    categoriaId: 2,
+    categoria: 'Entradas',
+    disponible: true,
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Carrito);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('calculates quantity and total as items are added or changed', () => {
+    service.agregar(plato);
+    service.agregar(plato);
+
+    expect(service.cantidad()).toBe(2);
+    expect(service.total()).toBe(90);
+
+    service.cambiar(plato.id, -1);
+    expect(service.cantidad()).toBe(1);
+    expect(service.total()).toBe(45);
+
+    service.quitar(plato.id);
+    expect(service.items()).toEqual([]);
+  });
+
+  it('ignores malformed stored items when restoring the cart', () => {
+    localStorage.setItem(
+      'carrito',
+      JSON.stringify([{ plato, cantidad: 2 }, { plato, cantidad: 0 }, null]),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Carrito);
+
+    expect(service.items()).toEqual([{ plato, cantidad: 2 }]);
+  });
+});

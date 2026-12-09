@@ -1,5 +1,7 @@
 // Herramientas de Angular para formato de moneda, manejo de errores HTTP,
 // reactividad con signals, formularios y navegación entre rutas.
+//equivalente al PlatoLista del profesor
+
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -8,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Plato } from '../../models/plato';
 import { MenuApi } from '../../services/menu-api';
+import { mensajeDeError } from '../../services/http-error';
 
 // Configuración del componente de administración de platos (plantilla, estilos e imports).
 @Component({
@@ -74,7 +77,7 @@ export class AdminPlatos {
       .subscribe({
         next: (platos) => this.platos.set(platos),
         error: (error: HttpErrorResponse) => {
-          this.error.set(this.menuApi.mensajesDeError(error));
+          this.error.set(mensajeDeError(error, 'cargar los platos'));
         },
       });
   }
@@ -99,7 +102,7 @@ export class AdminPlatos {
           this.confirmarId.set(null);
         },
         error: (error: HttpErrorResponse) => {
-          this.error.set(this.menuApi.mensajesDeError(error));
+          this.error.set(mensajeDeError(error, 'eliminar el plato'));
           this.confirmarId.set(null);
         },
       });

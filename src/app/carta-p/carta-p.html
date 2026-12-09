@@ -29,29 +29,36 @@
 
   <section class="menu-list" aria-label="Platos del restaurante">
     @for (p of filtrados(); track p.id) {
-      <app-tarjeta-plato [plato]="p" (agregar)="agregarAlPedido($event)" />
+      <app-tarjeta-plato [plato]="p" (agregar)="carrito.agregar($event)" />
     } @empty {
       <p class="menu-empty" role="status">No hay platos que coincidan con estos filtros.</p>
     }
   </section>
 
   <aside class="order-summary" aria-label="Resumen del pedido">
-    <h2>Tu pedido</h2>
-    @if (pedido().length === 0) {
+    <div class="order-summary-header">
+      <h2>Tu pedido ({{ carrito.cantidad() }})</h2>
+      @if (carrito.items().length > 0) {
+        <a class="order-link" [routerLink]="rutaConfirmacion()">Confirmar pedido →</a>
+      }
+    </div>
+
+    @if (carrito.items().length === 0) {
       <p class="menu-empty">Aún no has agregado platos.</p>
     } @else {
       <ul>
-        @for (plato of pedido(); track $index) {
+        @for (item of carrito.items(); track item.plato.id) {
           <li>
-            <span>{{ plato.nombre }}</span>
-            <span>{{ plato.precio | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
+            <span>{{ item.cantidad }} × {{ item.plato.nombre }}</span>
+            <span>{{ item.plato.precio * item.cantidad | currency }}</span>
           </li>
         }
       </ul>
     }
+
     <p class="order-total">
       <span>Total</span>
-      <strong>{{ total() | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+      <strong>{{ carrito.total() | currency }}</strong>
     </p>
   </aside>
 </main>

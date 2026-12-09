@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MenuApi } from './menu-api';
 
 describe('MenuApi', () => {
@@ -27,7 +24,7 @@ describe('MenuApi', () => {
   });
 
   it('requests platos and categorias from their respective endpoints', () => {
-    service.platos().subscribe();
+    service.listar().subscribe();
     service.categorias().subscribe();
 
     httpTesting.expectOne('http://localhost:5007/platos').flush([]);

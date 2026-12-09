@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { map, Observable, tap } from 'rxjs';
-import { LoginCredenciales, LoginRespuesta, Rol, Usuario } from '../models/auth';
+import {
+  ActualizarPerfilRequest,
+  LoginCredenciales,
+  LoginRespuesta,
+  RegistroClienteRequest,
+  Rol,
+  Usuario,
+} from '../models/auth';
 import {
   clearStoredToken,
   getStoredToken,
@@ -42,6 +49,39 @@ export class Auth {
     );
   }
 
+  registrarCliente(datos: RegistroClienteRequest): Observable<LoginRespuesta> {
+    return this.http.post<unknown>(`${this.url}/registro-cliente`, datos).pipe(
+      map((respuesta) => this.normalizarRespuesta(respuesta)),
+      tap((respuesta) => {
+        if (respuesta.token) {
+          this.guardar(respuesta);
+        }
+      }),
+    );
+  }
+
+  actualizarPerfil(datos: ActualizarPerfilRequest): Observable<Usuario> {
+    return this.http.put<unknown>(`${this.url}/perfil`, datos).pipe(
+      map((respuesta) => {
+        const respuestaUsuario =
+          this.esRegistro(respuesta) && this.esRegistro(respuesta['usuario'])
+            ? respuesta['usuario']
+            : this.esRegistro(respuesta)
+              ? respuesta
+              : {};
+        return {
+          ...(this.usuario() ?? {}),
+          ...respuestaUsuario,
+          ...datos,
+        };
+      }),
+      tap((usuario) => {
+        this.usuario.set(usuario);
+        this.escribirStorage('usuario', JSON.stringify(usuario));
+      }),
+    );
+  }
+
   token(): string | null {
     return this.tokenActual();
   }
@@ -67,7 +107,17 @@ export class Auth {
   }
 
   hasRole(rol: string): boolean {
-    return this.estaLogueado() && tokenHasRole(rol);
+    if (!this.estaLogueado()) {
+      return false;
+    }
+
+    const usuario = this.usuario();
+    const rolUsuario = usuario?.rol;
+    const rolesUsuario: string[] = [
+      ...(typeof rolUsuario === 'string' ? [rolUsuario] : (rolUsuario ?? [])),
+      ...(usuario?.roles ?? []),
+    ];
+    return rolesUsuario.includes(rol) || tokenHasRole(rol);
   }
 
   tieneRol(roles: readonly string[] | string, ...rolesAdicionales: string[]): boolean {
@@ -83,6 +133,8 @@ export class Auth {
         return '/mesero';
       case 'Cocina':
         return '/cocina';
+      case 'Cliente':
+        return '/mis-pedidos';
       default:
         return '/';
     }
@@ -184,7 +236,9 @@ export class Auth {
   }
 
   private esRol(valor: unknown): valor is Rol {
-    return valor === 'Administrador' || valor === 'Mesero' || valor === 'Cocina';
+    return (
+      valor === 'Administrador' || valor === 'Mesero' || valor === 'Cocina' || valor === 'Cliente'
+    );
   }
 
   private leerStorage(clave: string): string | null {

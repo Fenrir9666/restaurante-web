@@ -3,12 +3,11 @@
     <p class="eyebrow">Restaurante ITQ · Cocina para compartir</p>
     <h1>Una mesa abierta, sabores que reúnen.</h1>
     <p class="hero-description">
-      Cocina honesta, ingredientes de temporada y un lugar para disfrutar sin
-      prisa.
+      Cocina honesta, ingredientes de temporada y un lugar para disfrutar sin prisa.
     </p>
     <div class="hero-actions">
       <a class="button button-primary" routerLink="/carta">Explorar la carta</a>
-      <a class="text-link" routerLink="/pedido">Ver pedidos</a>
+      <a class="text-link" [routerLink]="rutaPedidos()">Ver pedidos</a>
     </div>
   </div>
 
@@ -27,8 +26,5 @@
     <p class="eyebrow">El gusto de encontrarnos</p>
     <h2>La buena comida empieza compartiendo.</h2>
   </div>
-  <p>
-    Recorre nuestra selección, descubre algo nuevo y encuentra tu próximo
-    favorito en la carta.
-  </p>
+  <p>Recorre nuestra selección, descubre algo nuevo y encuentra tu próximo favorito en la carta.</p>
 </section>

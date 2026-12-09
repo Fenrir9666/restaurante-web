@@ -7,12 +7,7 @@
     </div>
     <form class="date-filter" (ngSubmit)="cambiarFecha(fechaSeleccionada)">
       <label for="fecha-pedidos">Pedidos del día</label>
-      <input
-        id="fecha-pedidos"
-        name="fecha"
-        type="date"
-        [(ngModel)]="fechaSeleccionada"
-      />
+      <input id="fecha-pedidos" name="fecha" type="date" [(ngModel)]="fechaSeleccionada" />
       <button type="submit" [disabled]="cargandoPedidos()">Consultar</button>
     </form>
   </header>
@@ -22,6 +17,65 @@
   } @else if (exito()) {
     <p class="notice success" role="status">{{ exito() }}</p>
   }
+
+  <section class="panel cart-panel" aria-labelledby="cart-heading">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Selección desde la carta</p>
+        <h2 id="cart-heading">Tu carrito ({{ carrito.cantidad() }})</h2>
+      </div>
+      <a class="secondary-button" routerLink="/carta">Seguir pidiendo</a>
+    </div>
+
+    @if (carrito.items().length === 0) {
+      <p class="empty-message">Tu carrito está vacío. <a routerLink="/carta">Ver la carta</a></p>
+    } @else {
+      <div class="cart-table-wrap">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th scope="col">Plato</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Subtotal</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of carrito.items(); track i.plato.id) {
+              <tr>
+                <td>{{ i.plato.nombre }}</td>
+                <td class="cant">
+                  <button type="button" (click)="carrito.cambiar(i.plato.id, -1)">-</button>
+                  <b>{{ i.cantidad }}</b>
+                  <button type="button" (click)="carrito.cambiar(i.plato.id, 1)">+</button>
+                </td>
+                <td>{{ i.plato.precio * i.cantidad | currency }}</td>
+                <td>
+                  <button type="button" class="remove-button" (click)="carrito.quitar(i.plato.id)">
+                    Quitar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="total-row">
+        <span>Total del carrito</span>
+        <strong>{{ carrito.total() | currency }}</strong>
+      </div>
+
+      <div class="cart-actions">
+        <button type="button" class="primary-button" (click)="cargarDesdeCarrito()">
+          Pasar al formulario de pedido
+        </button>
+        <button type="button" class="secondary-button" (click)="carrito.vaciar()">
+          Vaciar carrito
+        </button>
+      </div>
+    }
+  </section>
 
   <section class="panel create-panel" aria-labelledby="create-heading">
     <div class="panel-heading">
@@ -78,7 +132,9 @@
               >
                 <option [ngValue]="null">Selecciona un plato</option>
                 @for (plato of platosDisponibles(); track plato.id) {
-                  <option [ngValue]="plato.id">{{ plato.nombre }} — {{ plato.precio | currency:'MXN':'symbol':'1.2-2' }}</option>
+                  <option [ngValue]="plato.id">
+                    {{ plato.nombre }} — {{ plato.precio | currency }}
+                  </option>
                 }
               </select>
             </div>
@@ -116,14 +172,14 @@
               @for (linea of resumen(); track linea.indice) {
                 <li>
                   <span>{{ linea.cantidad }} × {{ linea.plato.nombre }}</span>
-                  <strong>{{ linea.subtotal | currency:'MXN':'symbol':'1.2-2' }}</strong>
+                  <strong>{{ linea.subtotal | currency }}</strong>
                 </li>
               }
             </ul>
           }
           <div class="total-row">
             <span>Total</span>
-            <strong>{{ total() | currency:'MXN':'symbol':'1.2-2' }}</strong>
+            <strong>{{ total() | currency }}</strong>
           </div>
         </div>
 
@@ -163,7 +219,7 @@
             <div class="order-card-header">
               <div>
                 <p class="eyebrow">Pedido #{{ pedido.id }}</p>
-                <h3>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</h3>
+                <h3>{{ modalidad(pedido) }}</h3>
                 <p class="order-date">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
               </div>
               <div class="order-status">
@@ -187,17 +243,34 @@
               </div>
             </div>
 
+            @if (pedido.mesaNumero === null) {
+              <div class="order-meta">
+                @if (pedido.clienteNombre) {
+                  <p><strong>Cliente:</strong> {{ pedido.clienteNombre }}</p>
+                }
+                @if (pedido.telefonoContacto) {
+                  <p><strong>Teléfono:</strong> {{ pedido.telefonoContacto }}</p>
+                }
+                @if (pedido.direccionEntrega) {
+                  <p><strong>Dirección:</strong> {{ pedido.direccionEntrega }}</p>
+                }
+                @if (pedido.notas) {
+                  <p><strong>Nota:</strong> {{ pedido.notas }}</p>
+                }
+              </div>
+            }
+
             <ul class="detail-list">
               @for (detalle of pedido.detalles; track detalle.id) {
                 <li>
                   <span>{{ detalle.cantidad }} × {{ detalle.plato }}</span>
-                  <span>{{ detalle.subtotal | currency:'MXN':'symbol':'1.2-2' }}</span>
+                  <span>{{ detalle.subtotal | currency }}</span>
                 </li>
               }
             </ul>
             <div class="order-total">
               <span>Total</span>
-              <strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong>
+              <strong>{{ pedido.total | currency }}</strong>
             </div>
           </article>
         }

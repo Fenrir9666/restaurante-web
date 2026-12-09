@@ -2,20 +2,24 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Plato } from '../models/plato';
+import { RouterLink } from '@angular/router';
+import { Auth } from '../services/auth';
+import { Carrito } from '../services/carrito';
 import { MenuApi } from '../services/menu-api';
 import { TarjetaPlato } from './tarjeta-plato';
 
 @Component({
-  imports: [CurrencyPipe, FormsModule, TarjetaPlato],
+  imports: [CurrencyPipe, FormsModule, RouterLink, TarjetaPlato],
   selector: 'app-carta-p',
   styleUrl: './carta-p.css',
   templateUrl: './carta-p.html',
 })
 export class CartaP {
   private readonly api = inject(MenuApi);
+  private readonly auth = inject(Auth);
+  readonly carrito = inject(Carrito);
 
-  readonly platos = toSignal(this.api.platos(), { initialValue: [] as Plato[] });
+  readonly platos = toSignal(this.api.listar(), { initialValue: [] });
   readonly busqueda = signal('');
   readonly categoria = signal('');
   readonly categorias = computed(() =>
@@ -31,10 +35,7 @@ export class CartaP {
         (!categoriaSeleccionada || plato.categoria === categoriaSeleccionada),
     );
   });
-  readonly pedido = signal<Plato[]>([]);
-  readonly total = computed(() => this.pedido().reduce((suma, plato) => suma + plato.precio, 0));
-
-  agregarAlPedido(plato: Plato): void {
-    this.pedido.update((pedido) => [...pedido, plato]);
-  }
+  readonly rutaConfirmacion = computed(() =>
+    this.auth.tieneRol(['Administrador', 'Mesero', 'Cocina']) ? '/pedido' : '/confirmar-pedido',
+  );
 }

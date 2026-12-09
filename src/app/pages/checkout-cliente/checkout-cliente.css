@@ -1,0 +1,232 @@
+:host {
+  display: block;
+}
+
+.checkout-page {
+  width: min(var(--content-width), calc(100% - 3rem));
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+}
+
+.checkout-heading {
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--color-hoja);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.checkout-heading h1 {
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 6vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.checkout-heading > p:last-child {
+  color: var(--color-muted);
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.checkout-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-top: 3px solid var(--color-petroleo);
+  background: var(--color-blanco);
+}
+
+.panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.text-link {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.checkout-items {
+  display: grid;
+}
+
+.checkout-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-linea);
+}
+
+.item-info h3 {
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.item-info p {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.item-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.item-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-linea);
+  background: var(--color-blanco);
+  color: var(--color-petroleo);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.item-controls .remove-item {
+  padding: 0.4rem 0.65rem;
+  color: var(--color-jamaica);
+}
+
+.item-subtotal {
+  grid-column: 2;
+  justify-self: end;
+  color: var(--color-tinta);
+  white-space: nowrap;
+}
+
+.checkout-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.checkout-total strong {
+  color: var(--color-petroleo);
+  white-space: nowrap;
+}
+
+.checkout-panel form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.form-field label span,
+.empty-message {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-linea);
+  background: #fbfcf9;
+  color: var(--color-tinta);
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.field-error {
+  color: var(--color-jamaica);
+  font-size: 0.82rem;
+}
+
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--color-jamaica);
+  background: #f8e9e6;
+  color: #762f2a;
+}
+
+.primary-button {
+  min-height: 48px;
+  border: 0;
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #24514e;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (max-width: 760px) {
+  .checkout-page {
+    width: min(100% - 2rem, var(--content-width));
+  }
+
+  .checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .checkout-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-controls {
+    flex-wrap: wrap;
+  }
+
+  .item-subtotal {
+    grid-column: 1;
+    justify-self: start;
+  }
+}

@@ -10,8 +10,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes), provideHttpClient()],
-    })
-      .compileComponents();
+    }).compileComponents();
   });
 
   afterEach(() => {
@@ -39,8 +38,32 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('a[routerLink="/reporte"]'),
-    ).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('a[routerLink="/reporte"]')).toBeTruthy();
+  });
+
+  it('shows the client order link and cart counter for client accounts', () => {
+    const token = `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`;
+    localStorage.setItem('token', token);
+    localStorage.setItem('usuario', JSON.stringify({ nombre: 'Ana', rol: 'Cliente' }));
+
+    const fixture = TestBed.createComponent(App);
+    fixture.componentInstance.carrito.agregar({
+      id: 1,
+      nombre: 'Sopa',
+      descripcion: 'Del día',
+      precio: 45,
+      categoriaId: 2,
+      categoria: 'Entradas',
+      disponible: true,
+    });
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('a[routerLink="/mis-pedidos"]')).toBeTruthy();
+    expect(compiled.querySelector<HTMLAnchorElement>('.cart-link')?.getAttribute('href')).toBe(
+      '/confirmar-pedido',
+    );
+    expect(compiled.querySelector('.cart-count')?.textContent).toContain('1');
+    expect(compiled.textContent).toContain('Ana');
   });
 });

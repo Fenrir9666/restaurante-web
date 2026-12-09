@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LoginCredenciales } from '../models/auth';
 import { Auth } from '../services/auth';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -17,6 +17,7 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly volver = this.route.snapshot.queryParamMap.get('volver');
   credenciales: LoginCredenciales = { correo: '', password: '' };
   cargando = signal(false);
   error = signal('');

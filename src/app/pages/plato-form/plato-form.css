@@ -27,6 +27,7 @@
   font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .form-heading > p:last-child {
@@ -122,7 +123,7 @@
 
 .form-actions button {
   min-width: 160px;
-  min-height: 50px;
+  min-height: 44px;
   padding: 0.7rem 1rem;
   border: 0;
   border-radius: 2px;

@@ -29,8 +29,26 @@
             <article class="order-card">
               <div class="order-card-heading">
                 <span>Pedido #{{ pedido.id }}</span>
-                <strong>Mesa {{ pedido.mesaNumero ?? pedido.mesaId }}</strong>
+                <strong>
+                  {{ modalidad(pedido) }}
+                </strong>
               </div>
+              @if (pedido.mesaNumero === null) {
+                <div class="order-meta">
+                  @if (pedido.clienteNombre) {
+                    <p><strong>Cliente:</strong> {{ pedido.clienteNombre }}</p>
+                  }
+                  @if (pedido.telefonoContacto) {
+                    <p><strong>Teléfono:</strong> {{ pedido.telefonoContacto }}</p>
+                  }
+                  @if (pedido.direccionEntrega) {
+                    <p><strong>Dirección:</strong> {{ pedido.direccionEntrega }}</p>
+                  }
+                  @if (pedido.notas) {
+                    <p><strong>Nota:</strong> {{ pedido.notas }}</p>
+                  }
+                </div>
+              }
               <p class="order-time">{{ pedido.fecha.replace('T', ' ').slice(0, 16) }}</p>
               <ul>
                 @for (detalle of pedido.detalles; track detalle.id) {
@@ -46,7 +64,9 @@
                 >
                   {{ actualizandoId() === pedido.id ? 'Confirmando…' : 'Confirmar' }}
                 </button>
-              } @else if (columna.estado === 'Listo' && auth.tieneRol(['Mesero', 'Administrador'])) {
+              } @else if (
+                columna.estado === 'Listo' && auth.tieneRol(['Mesero', 'Administrador'])
+              ) {
                 <button
                   type="button"
                   [disabled]="actualizandoId() !== null"

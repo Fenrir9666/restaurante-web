@@ -28,6 +28,7 @@
 
 .hero-copy h1 {
   max-width: 12ch;
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--color-petroleo);
   font-family: var(--font-display);
@@ -53,7 +54,7 @@
 
 .button {
   display: inline-flex;
-  min-height: 52px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0.8rem 1.25rem;
@@ -161,6 +162,7 @@
   max-width: 45ch;
   margin: 0;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {
