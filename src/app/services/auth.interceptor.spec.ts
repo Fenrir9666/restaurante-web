@@ -33,9 +33,9 @@ describe('authInterceptor', () => {
 
   it('adds the bearer token to requests for the application API', () => {
     localStorage.setItem('auth_token', 'jwt-token');
-    http.get('http://localhost:5007/reportes/dia').subscribe();
+    http.get('http://itqrestaurante.doasp.net/reportes/dia').subscribe();
 
-    const request = httpTesting.expectOne('http://localhost:5007/reportes/dia');
+    const request = httpTesting.expectOne('http://itqrestaurante.doasp.net/reportes/dia');
     expect(request.request.headers.get('Authorization')).toBe('Bearer jwt-token');
     request.flush({});
   });

@@ -5,9 +5,10 @@
  */
 import { HttpInterceptorFn } from '@angular/common/http';
 import { getStoredToken } from './auth-session';
+import { API_BASE_URL } from './api-url';
 
 // Origen del backend autorizado para recibir el token.
-const API_ORIGIN = 'http://localhost:5007/';
+const API_ORIGIN = `${API_BASE_URL}/`;
 
 // Recibe la solicitud saliente y next, que permite continuar su envío.
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

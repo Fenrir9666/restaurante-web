@@ -6,11 +6,12 @@ import {
   CrearPedidoCliente,
   PedidoRespuesta,
 } from '../models/pedido';
+import { API_BASE_URL } from './api-url';
 
 @Injectable({ providedIn: 'root' })
 export class PedidoApi {
   private readonly http = inject(HttpClient);
-  private readonly pedidosUrl = 'http://localhost:5007/pedidos';
+  private readonly pedidosUrl = `${API_BASE_URL}/pedidos`;
 
   listar(fecha?: string) {
     const params = fecha ? new HttpParams().set('fecha', fecha) : undefined;

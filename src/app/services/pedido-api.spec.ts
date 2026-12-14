@@ -19,7 +19,7 @@ describe('PedidoApi', () => {
 
   it('uses the backend list, create, and state-change routes and DTO fields', () => {
     api.listar('2026-11-27').subscribe();
-    const listRequest = httpTesting.expectOne('http://localhost:5007/pedidos?fecha=2026-11-27');
+    const listRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos?fecha=2026-11-27');
     expect(listRequest.request.method).toBe('GET');
     listRequest.flush([]);
 
@@ -28,19 +28,19 @@ describe('PedidoApi', () => {
       items: [{ platoId: 4, cantidad: 2 }],
     };
     api.crear(pedido).subscribe();
-    const createRequest = httpTesting.expectOne('http://localhost:5007/pedidos');
+    const createRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos');
     expect(createRequest.request.method).toBe('POST');
     expect(createRequest.request.body).toEqual(pedido);
     createRequest.flush({});
 
     api.cambiarEstado(9, 'EnPreparacion').subscribe();
-    const stateRequest = httpTesting.expectOne('http://localhost:5007/pedidos/9/estado');
+    const stateRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos/9/estado');
     expect(stateRequest.request.method).toBe('PATCH');
     expect(stateRequest.request.body).toEqual({ estado: 'EnPreparacion' });
     stateRequest.flush({});
 
     api.avanzar(9).subscribe();
-    const advanceRequest = httpTesting.expectOne('http://localhost:5007/pedidos/9/avanzar');
+    const advanceRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos/9/avanzar');
     expect(advanceRequest.request.method).toBe('PATCH');
     expect(advanceRequest.request.body).toEqual({});
     advanceRequest.flush({});
@@ -48,7 +48,7 @@ describe('PedidoApi', () => {
 
   it('uses client-specific order history, creation, and cancellation routes', () => {
     api.misPedidos().subscribe();
-    const historyRequest = httpTesting.expectOne('http://localhost:5007/pedidos/mis-pedidos');
+    const historyRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos/mis-pedidos');
     expect(historyRequest.request.method).toBe('GET');
     historyRequest.flush([]);
 
@@ -60,13 +60,13 @@ describe('PedidoApi', () => {
       items: [{ platoId: 4, cantidad: 2 }],
     };
     api.crearCliente(pedidoCliente).subscribe();
-    const createRequest = httpTesting.expectOne('http://localhost:5007/pedidos');
+    const createRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos');
     expect(createRequest.request.method).toBe('POST');
     expect(createRequest.request.body).toEqual(pedidoCliente);
     createRequest.flush({});
 
     api.cancelarPedido(9).subscribe();
-    const cancelRequest = httpTesting.expectOne('http://localhost:5007/pedidos/9/cancelar');
+    const cancelRequest = httpTesting.expectOne('http://itqrestaurante.doasp.net/pedidos/9/cancelar');
     expect(cancelRequest.request.method).toBe('PATCH');
     expect(cancelRequest.request.body).toEqual({});
     cancelRequest.flush({});

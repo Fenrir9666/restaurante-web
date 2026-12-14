@@ -17,12 +17,13 @@ import {
   hasRole as tokenHasRole,
   storeToken,
 } from './auth-session';
+import { API_BASE_URL } from './api-url';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly url = 'http://localhost:5007/auth';
+  private readonly url = `${API_BASE_URL}/auth`;
   private readonly tokenActual = signal<string | null>(getStoredToken());
 
   readonly usuario = signal<Usuario | null>(this.leerUsuario());

@@ -2,12 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Plato, PlatoGuardar } from '../models/plato';
 import { Categoria } from '../models/categoria';
+import { API_BASE_URL } from './api-url';
 
 @Injectable({ providedIn: 'root' })
 export class MenuApi {
   private readonly http = inject(HttpClient);
-  private readonly platosUrl = 'http://localhost:5007/platos';
-  private readonly categoriasUrl = 'http://localhost:5007/categorias';
+  private readonly platosUrl = `${API_BASE_URL}/platos`;
+  private readonly categoriasUrl = `${API_BASE_URL}/categorias`;
 
   // --- Categorías ---
   categorias() {

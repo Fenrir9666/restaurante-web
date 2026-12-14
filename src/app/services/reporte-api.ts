@@ -6,6 +6,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ReporteDia } from '../models/reporte';
+import { API_BASE_URL } from './api-url';
 
 // Angular crea una instancia compartida disponible en toda la aplicación.
 @Injectable({ providedIn: 'root' })
@@ -14,7 +15,7 @@ export class ReporteApi {
   private http = inject(HttpClient);
 
   // Endpoint del backend que entrega el reporte por día.
-  private reporteUrl = 'http://localhost:5007/reportes/dia';
+  private reporteUrl = `${API_BASE_URL}/reportes/dia`;
 
   // Recibe opcionalmente una fecha y devuelve el Observable de la respuesta.
   obtenerReporte(fecha?: string) {

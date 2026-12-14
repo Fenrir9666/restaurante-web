@@ -48,7 +48,7 @@ describe('CheckoutCliente', () => {
     component.confirmarPedido();
 
     const request = TestBed.inject(HttpTestingController).expectOne(
-      'http://localhost:5007/pedidos',
+      'http://itqrestaurante.doasp.net/pedidos',
     );
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
@@ -90,7 +90,7 @@ describe('CheckoutCliente', () => {
     component.confirmarPedido();
 
     const request = TestBed.inject(HttpTestingController).expectOne(
-      'http://localhost:5007/pedidos',
+      'http://itqrestaurante.doasp.net/pedidos',
     );
     expect(request.request.body).toEqual({
       tipoPedido: 'Local',

@@ -44,7 +44,7 @@ describe('Login', () => {
     component.iniciarSesion();
 
     const request = TestBed.inject(HttpTestingController).expectOne(
-      'http://localhost:5007/auth/login',
+      'http://itqrestaurante.doasp.net/auth/login',
     );
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
@@ -77,7 +77,7 @@ describe('Login', () => {
 
       const token = `header.${btoa(JSON.stringify({ role: caso.rol }))}.signature`;
       TestBed.inject(HttpTestingController)
-        .expectOne('http://localhost:5007/auth/login')
+        .expectOne('http://itqrestaurante.doasp.net/auth/login')
         .flush({ token });
       await fixture.whenStable();
 
@@ -102,7 +102,7 @@ describe('Login', () => {
 
     fixture.componentInstance.iniciarSesion();
     TestBed.inject(HttpTestingController)
-      .expectOne('http://localhost:5007/auth/login')
+      .expectOne('http://itqrestaurante.doasp.net/auth/login')
       .flush({
         token: `header.${btoa(JSON.stringify({ role: 'Administrador' }))}.signature`,
       });
@@ -127,7 +127,7 @@ describe('Login', () => {
 
     fixture.componentInstance.iniciarSesion();
     TestBed.inject(HttpTestingController)
-      .expectOne('http://localhost:5007/auth/login')
+      .expectOne('http://itqrestaurante.doasp.net/auth/login')
       .flush({
         token: `header.${btoa(JSON.stringify({ role: 'Administrador' }))}.signature`,
       });
@@ -145,7 +145,7 @@ describe('Login', () => {
 
     fixture.componentInstance.iniciarSesion();
     TestBed.inject(HttpTestingController)
-      .expectOne('http://localhost:5007/auth/login')
+      .expectOne('http://itqrestaurante.doasp.net/auth/login')
       .flush({
         token: `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`,
       });
