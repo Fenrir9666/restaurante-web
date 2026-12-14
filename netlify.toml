@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist/RestauranteItq/browser"
+
+# Declara explícitamente el runtime de Angular para que todos los builds
+# (incluidos los de producción desde Git) generen la función SSR.
+[[plugins]]
+  package = "@netlify/angular-runtime"
+
+# Respaldo: si por algún motivo la función SSR no está presente, las llamadas
+# a la API se siguen reenviando al backend desde Netlify (mismo origen HTTPS).
+[[redirects]]
+  from = "/api/*"
+  to = "http://itqrestaurante.doasp.net/:splat"
+  status = 200
+
+# Respaldo: cualquier ruta de la app sirve la versión cliente de Angular en
+# lugar de un 404. Cuando la función SSR existe, ella responde primero.
+[[redirects]]
+  from = "/*"
+  to = "/index.csr.html"
+  status = 200
