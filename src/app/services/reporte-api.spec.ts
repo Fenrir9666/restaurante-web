@@ -27,7 +27,7 @@ describe('ReporteApi', () => {
 
     const request = httpTesting.expectOne(
       (req) =>
-        req.url === 'http://itqrestaurante.doasp.net/reportes/dia' &&
+        req.url === '/api/reportes/dia' &&
         req.params.get('fecha') === '2026-11-26',
     );
     request.flush({
@@ -43,7 +43,7 @@ describe('ReporteApi', () => {
   it('omits the date parameter when no date is provided', () => {
     service.obtenerReporte().subscribe();
 
-    const request = httpTesting.expectOne('http://itqrestaurante.doasp.net/reportes/dia');
+    const request = httpTesting.expectOne('/api/reportes/dia');
     expect(request.request.params.has('fecha')).toBe(false);
     request.flush({
       fecha: '2026-11-26',

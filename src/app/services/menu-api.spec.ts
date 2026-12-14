@@ -27,8 +27,8 @@ describe('MenuApi', () => {
     service.listar().subscribe();
     service.categorias().subscribe();
 
-    httpTesting.expectOne('http://itqrestaurante.doasp.net/platos').flush([]);
-    httpTesting.expectOne('http://itqrestaurante.doasp.net/categorias').flush([]);
+    httpTesting.expectOne('/api/platos').flush([]);
+    httpTesting.expectOne('/api/categorias').flush([]);
   });
 
   it('uses the CRUD endpoints with the supplied plate data', () => {
@@ -40,24 +40,24 @@ describe('MenuApi', () => {
     };
 
     service.obtener(7).subscribe();
-    const obtener = httpTesting.expectOne('http://itqrestaurante.doasp.net/platos/7');
+    const obtener = httpTesting.expectOne('/api/platos/7');
     expect(obtener.request.method).toBe('GET');
     obtener.flush({});
 
     service.crear(datos).subscribe();
-    const crear = httpTesting.expectOne('http://itqrestaurante.doasp.net/platos');
+    const crear = httpTesting.expectOne('/api/platos');
     expect(crear.request.method).toBe('POST');
     expect(crear.request.body).toEqual(datos);
     crear.flush({});
 
     service.actualizar(7, datos).subscribe();
-    const actualizar = httpTesting.expectOne('http://itqrestaurante.doasp.net/platos/7');
+    const actualizar = httpTesting.expectOne('/api/platos/7');
     expect(actualizar.request.method).toBe('PUT');
     expect(actualizar.request.body).toEqual(datos);
     actualizar.flush({});
 
     service.eliminar(7).subscribe();
-    const eliminar = httpTesting.expectOne('http://itqrestaurante.doasp.net/platos/7');
+    const eliminar = httpTesting.expectOne('/api/platos/7');
     expect(eliminar.request.method).toBe('DELETE');
     eliminar.flush(null);
   });
