@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth } from '../services/auth';
 import { Carrito } from '../services/carrito';
 import { MenuApi } from '../services/menu-api';
@@ -15,9 +15,17 @@ import { TarjetaPlato } from './tarjeta-plato';
   templateUrl: './carta-p.html',
 })
 export class CartaP {
+  private readonly route = inject(ActivatedRoute);
   private readonly api = inject(MenuApi);
   private readonly auth = inject(Auth);
   readonly carrito = inject(Carrito);
+
+  constructor() {
+    const mesa = Number(this.route.snapshot.queryParamMap.get('mesa'));
+    if (Number.isInteger(mesa) && mesa > 0) {
+      this.carrito.ponerMesa(mesa);
+    }
+  }
 
   readonly platos = toSignal(this.api.listar(), { initialValue: [] });
   readonly busqueda = signal('');

@@ -1,13 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { CheckoutCliente } from './checkout-cliente';
-
-@Component({ template: '', standalone: true })
-class RouteStub {}
 
 describe('CheckoutCliente', () => {
   beforeEach(async () => {
@@ -17,7 +13,7 @@ describe('CheckoutCliente', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'mis-pedidos', component: RouteStub }]),
+        provideRouter([]),
         {
           provide: Auth,
           useValue: {
@@ -37,7 +33,7 @@ describe('CheckoutCliente', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('submits the client order, clears the cart, and navigates to history', async () => {
+  it('submits the delivery order, clears the cart, and shows its confirmation', () => {
     const fixture = TestBed.createComponent(CheckoutCliente);
     const component = fixture.componentInstance;
     component.carrito.agregar({
@@ -62,10 +58,70 @@ describe('CheckoutCliente', () => {
       notas: null,
       items: [{ platoId: 8, cantidad: 1 }],
     });
-    request.flush({});
-    await fixture.whenStable();
+    request.flush(
+      { id: 41, estado: 'Pendiente', total: 45 },
+      { status: 201, statusText: 'Created' },
+    );
 
     expect(component.carrito.items()).toEqual([]);
-    expect(TestBed.inject(Router).url).toBe('/mis-pedidos');
+    expect(component.pedidoConfirmado()).toEqual({
+      id: 41,
+      estado: 'Pendiente',
+      total: 45,
+    });
+  });
+
+  it('submits a table order without delivery contact fields and shows its receipt', () => {
+    const component = TestBed.createComponent(CheckoutCliente).componentInstance;
+    component.carrito.ponerMesa(5);
+    component.carrito.agregar({
+      id: 8,
+      nombre: 'Sopa',
+      descripcion: 'Del día',
+      precio: 45,
+      categoriaId: 2,
+      categoria: 'Entradas',
+      disponible: true,
+    });
+    component.form.controls.telefonoContacto.setValue('');
+    component.form.controls.direccionEntrega.setValue('');
+    component.form.controls.notas.setValue('Sin cebolla');
+
+    component.confirmarPedido();
+
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      'http://localhost:5007/pedidos',
+    );
+    expect(request.request.body).toEqual({
+      tipoPedido: 'Local',
+      mesaId: 5,
+      notas: 'Sin cebolla',
+      items: [{ platoId: 8, cantidad: 1 }],
+    });
+    request.flush(
+      { id: 42, estado: 'Pendiente', total: 45 },
+      { status: 201, statusText: 'Created' },
+    );
+
+    expect(component.carrito.items()).toEqual([]);
+    expect(component.pedidoConfirmado()).toEqual({
+      id: 42,
+      estado: 'Pendiente',
+      total: 45,
+    });
+    expect(component.carrito.mesa()).toBe(5);
+  });
+
+  it('allows changing or removing the active table before ordering', () => {
+    const component = TestBed.createComponent(CheckoutCliente).componentInstance;
+    component.carrito.ponerMesa(5);
+
+    component.mesaNueva.setValue(7);
+    component.cambiarMesa();
+    expect(component.carrito.mesa()).toBe(7);
+
+    component.pedirADomicilio();
+    expect(component.carrito.mesa()).toBeNull();
+    expect(component.form.controls.tipoPedido.value).toBe('Domicilio');
   });
 });

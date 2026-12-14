@@ -13,6 +13,18 @@
   margin-bottom: 3rem;
 }
 
+.mesa-indicator {
+  display: inline-flex;
+  margin: 0 0 1rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-hoja) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-hoja) 10%, white);
+  color: var(--color-petroleo);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .eyebrow {
   margin: 0 0 0.65rem;
   color: var(--color-hoja);

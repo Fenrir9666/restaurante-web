@@ -6,6 +6,7 @@ import { Plato } from '../models/plato';
 export class Carrito {
   // Lo que hay en el carrito. Arranca con lo guardado en el navegador.
   readonly items = signal<ItemCarrito[]>(this.leerStorage());
+  readonly mesa = signal<number | null>(this.leerMesa());
 
   // Se recalculan solos cuando cambia items.
   readonly cantidad = computed(() => this.items().reduce((suma, i) => suma + i.cantidad, 0));
@@ -48,6 +49,20 @@ export class Carrito {
     this.items.set([]);
   }
 
+  ponerMesa(numero: number): void {
+    this.mesa.set(numero);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('mesa', String(numero));
+    }
+  }
+
+  limpiarMesa(): void {
+    this.mesa.set(null);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('mesa');
+    }
+  }
+
   private leerStorage(): ItemCarrito[] {
     if (typeof localStorage === 'undefined') {
       return [];
@@ -60,6 +75,19 @@ export class Carrito {
         : [];
     } catch {
       return [];
+    }
+  }
+
+  private leerMesa(): number | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    try {
+      const mesa = Number(localStorage.getItem('mesa'));
+      return Number.isInteger(mesa) && mesa > 0 ? mesa : null;
+    } catch {
+      return null;
     }
   }
 

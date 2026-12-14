@@ -55,4 +55,30 @@ describe('Carrito', () => {
 
     expect(service.items()).toEqual([{ plato, cantidad: 2 }]);
   });
+
+  it('persists and clears the active table', () => {
+    service.ponerMesa(5);
+
+    expect(service.mesa()).toBe(5);
+    expect(localStorage.getItem('mesa')).toBe('5');
+
+    service.limpiarMesa();
+    expect(service.mesa()).toBeNull();
+    expect(localStorage.getItem('mesa')).toBeNull();
+  });
+
+  it('restores a valid table from storage and ignores invalid values', () => {
+    localStorage.setItem('mesa', '8');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Carrito);
+
+    expect(service.mesa()).toBe(8);
+
+    localStorage.setItem('mesa', '0');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Carrito);
+    expect(service.mesa()).toBeNull();
+  });
 });

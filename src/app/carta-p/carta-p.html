@@ -1,5 +1,8 @@
 <main class="menu-page">
   <header class="menu-heading">
+    @if (carrito.mesa()) {
+      <p class="mesa-indicator">Mesa {{ carrito.mesa() }}</p>
+    }
     <p class="eyebrow">Cocina de temporada</p>
     <h1>La carta</h1>
     <p>Platos preparados para disfrutar y compartir en la mesa.</p>

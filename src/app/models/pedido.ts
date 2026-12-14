@@ -30,9 +30,10 @@ export interface CrearPedido {
 }
 
 export interface CrearPedidoCliente {
-  tipoPedido: TipoPedido;
-  telefonoContacto: string;
-  direccionEntrega: string | null;
+  tipoPedido: TipoPedido | 'Local';
+  mesaId?: number | null;
+  telefonoContacto?: string;
+  direccionEntrega?: string | null;
   notas: string | null;
   items: ItemPedidoCrear[];
 }

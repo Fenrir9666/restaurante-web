@@ -9,6 +9,27 @@
     <p class="form-error" role="alert">{{ error() }}</p>
   }
 
+  @if (pedidoConfirmado(); as pedido) {
+    <section class="confirmation-card" aria-labelledby="confirmation-title" role="status">
+      <p class="eyebrow">Pedido recibido</p>
+      <h2 id="confirmation-title">¡Gracias por tu pedido!</h2>
+      <p class="confirmation-number">Pedido #{{ pedido.id }}</p>
+      <dl>
+        <div>
+          <dt>Estado</dt>
+          <dd>{{ pedido.estado }}</dd>
+        </div>
+        <div>
+          <dt>Total</dt>
+          <dd>{{ pedido.total | currency: 'MXN' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+      </dl>
+      <div class="confirmation-actions">
+        <a class="primary-button" routerLink="/mis-pedidos">Ver mis pedidos</a>
+        <a class="text-link" routerLink="/carta">Volver a la carta</a>
+      </div>
+    </section>
+  } @else {
   <div class="checkout-grid">
     <section class="checkout-panel" aria-labelledby="cart-title">
       <div class="panel-heading">
@@ -74,43 +95,63 @@
       </div>
 
       <form [formGroup]="form" (ngSubmit)="confirmarPedido()" novalidate>
-        <div class="form-field">
-          <label for="tipo-pedido">Modalidad</label>
-          <select id="tipo-pedido" formControlName="tipoPedido">
-            <option value="Domicilio">A domicilio</option>
-            <option value="ParaLlevar">Para llevar</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="telefono-contacto">Teléfono de contacto</label>
-          <input
-            id="telefono-contacto"
-            type="tel"
-            autocomplete="tel"
-            formControlName="telefonoContacto"
-          />
-          @if (form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid) {
-            <small class="field-error">Ingresa un teléfono válido.</small>
-          }
-        </div>
-
-        @if (form.controls.tipoPedido.value === 'Domicilio') {
+        @if (carrito.mesa() !== null) {
+          <div class="table-order" role="status">
+            <p>Se enviará a la Mesa {{ carrito.mesa() }}</p>
+            <div class="mesa-actions">
+              <label for="mesa-nueva">Cambiar mesa</label>
+              <input id="mesa-nueva" type="number" min="1" [formControl]="mesaNueva" />
+              <button type="button" class="primary-button" (click)="cambiarMesa()">
+                Actualizar mesa
+              </button>
+              @if (mesaNueva.touched && mesaNueva.invalid) {
+                <small class="field-error">Ingresa un número de mesa válido.</small>
+              }
+              <button type="button" class="text-link" (click)="pedirADomicilio()">
+                Quitar mesa y pedir a domicilio
+              </button>
+            </div>
+          </div>
+        } @else {
           <div class="form-field">
-            <label for="direccion-entrega">Dirección de entrega</label>
-            <textarea
-              id="direccion-entrega"
-              autocomplete="street-address"
-              formControlName="direccionEntrega"
-              rows="3"
-              required
-            ></textarea>
-            @if (
-              form.controls.direccionEntrega.touched && !form.controls.direccionEntrega.value.trim()
-            ) {
-              <small class="field-error">La dirección es necesaria para la entrega.</small>
+            <label for="tipo-pedido">Modalidad</label>
+            <select id="tipo-pedido" formControlName="tipoPedido">
+              <option value="Domicilio">A domicilio</option>
+              <option value="ParaLlevar">Para llevar</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="telefono-contacto">Teléfono de contacto</label>
+            <input
+              id="telefono-contacto"
+              type="tel"
+              autocomplete="tel"
+              formControlName="telefonoContacto"
+            />
+            @if (form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid) {
+              <small class="field-error">Ingresa un teléfono válido.</small>
             }
           </div>
+
+          @if (form.controls.tipoPedido.value === 'Domicilio') {
+            <div class="form-field">
+              <label for="direccion-entrega">Dirección de entrega</label>
+              <textarea
+                id="direccion-entrega"
+                autocomplete="street-address"
+                formControlName="direccionEntrega"
+                rows="3"
+                required
+              ></textarea>
+              @if (
+                form.controls.direccionEntrega.touched &&
+                !form.controls.direccionEntrega.value.trim()
+              ) {
+                <small class="field-error">La dirección es necesaria para la entrega.</small>
+              }
+            </div>
+          }
         }
 
         <div class="form-field">
@@ -133,4 +174,5 @@
       </form>
     </section>
   </div>
+  }
 </main>

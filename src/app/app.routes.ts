@@ -37,6 +37,7 @@ export const routes: Routes = [
 
   // Carta de platos (pública).
   { path: 'carta', component: CartaP },
+  { path: 'menu', component: CartaP },
 
   // Pedidos: rolGuard permite continuar solo a los roles indicados.
   {
