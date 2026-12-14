@@ -1,68 +1,83 @@
-import {
-  AngularNodeAppEngine,
-  createNodeRequestHandler,
-  isMainModule,
-  writeResponseToNodeResponse,
-} from '@angular/ssr/node';
-import express from 'express';
-import { join } from 'node:path';
-
-const browserDistFolder = join(import.meta.dirname, '../browser');
-
-const app = express();
-const angularApp = new AngularNodeAppEngine();
-
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
+/*
+ * Servidor SSR compatible con Netlify.
  *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Además de renderizar la aplicación Angular, actúa como proxy para el backend:
+ * las peticiones a /api/* se reenvían a BACKEND_ORIGIN. Así el navegador habla
+ * siempre con el mismo origen (HTTPS), evitando el bloqueo por "mixed content"
+ * (el backend solo responde por HTTP) y las restricciones CORS del backend.
  */
+import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
+import {
+  getAllowedHosts,
+  getContext,
+  getTrustProxyHeaders,
+} from '@netlify/angular-runtime/app-engine.js';
 
-/**
- * Serve static files from /browser
- */
-app.use(
-  express.static(browserDistFolder, {
-    maxAge: '1y',
-    index: false,
-    redirect: false,
-  }),
-);
-
-/**
- * Handle all other requests by rendering the Angular application.
- */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
-    .catch(next);
+const angularAppEngine = new AngularAppEngine({
+  allowedHosts: getAllowedHosts(),
+  trustProxyHeaders: getTrustProxyHeaders(),
 });
 
-/**
- * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
- */
-if (isMainModule(import.meta.url) || process.env['pm_id']) {
-  const port = process.env['PORT'] || 4000;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
+// Backend ASP.NET que expone /auth, /platos, /categorias, /pedidos y /reportes.
+const BACKEND_ORIGIN = 'http://itqrestaurante.doasp.net';
+const API_PREFIX = '/api';
 
-    console.log(`Node Express server listening on http://localhost:${port}`);
-  });
+// Cabeceras que se reenvían al backend y de vuelta al navegador.
+const REQUEST_HEADERS = ['accept', 'authorization', 'content-type', 'accept-language'];
+const RESPONSE_HEADERS_OMITIDAS = ['content-encoding', 'content-length', 'transfer-encoding', 'connection'];
+
+async function proxyBackend(request: Request, url: URL): Promise<Response> {
+  const destino = `${BACKEND_ORIGIN}${url.pathname.slice(API_PREFIX.length) || '/'}${url.search}`;
+
+  const headers = new Headers();
+  for (const nombre of REQUEST_HEADERS) {
+    const valor = request.headers.get(nombre);
+    if (valor) {
+      headers.set(nombre, valor);
+    }
+  }
+
+  const tieneCuerpo = request.method !== 'GET' && request.method !== 'HEAD';
+
+  try {
+    const respuesta = await fetch(destino, {
+      method: request.method,
+      headers,
+      body: tieneCuerpo ? await request.arrayBuffer() : undefined,
+      redirect: 'manual',
+    });
+
+    const headersRespuesta = new Headers();
+    respuesta.headers.forEach((valor, nombre) => {
+      if (!RESPONSE_HEADERS_OMITIDAS.includes(nombre.toLowerCase())) {
+        headersRespuesta.set(nombre, valor);
+      }
+    });
+    headersRespuesta.set('cache-control', 'no-store');
+
+    return new Response(respuesta.body, {
+      status: respuesta.status,
+      statusText: respuesta.statusText,
+      headers: headersRespuesta,
+    });
+  } catch {
+    return Response.json({ mensaje: 'No se pudo conectar con el backend.' }, { status: 502 });
+  }
+}
+
+export async function netlifyAppEngineHandler(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+
+  if (url.pathname === API_PREFIX || url.pathname.startsWith(`${API_PREFIX}/`)) {
+    return proxyBackend(request, url);
+  }
+
+  const context = getContext();
+  const result = await angularAppEngine.handle(request, context);
+  return result || new Response('Not found', { status: 404 });
 }
 
 /**
- * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
+ * Manejador usado por Angular CLI (dev-server y durante el build).
  */
-export const reqHandler = createNodeRequestHandler(app);
+export const reqHandler = createRequestHandler(netlifyAppEngineHandler);

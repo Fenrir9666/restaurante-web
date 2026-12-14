@@ -32,7 +32,7 @@ describe('Auth', () => {
     const usuario = { correo: 'user@example.com' };
     const expira = new Date(Date.now() + 60_000).toISOString();
     TestBed.inject(HttpTestingController)
-      .expectOne('http://itqrestaurante.doasp.net/auth/login')
+      .expectOne('/api/auth/login')
       .flush({ token, expira, usuario });
 
     expect(response).toEqual({ token, expira, usuario });
@@ -107,7 +107,7 @@ describe('Auth', () => {
     for (const caso of casos) {
       auth.login({ correo: 'user@example.com', password: 'password' }).subscribe();
       const token = `header.${btoa(JSON.stringify({ role: caso.rol }))}.signature`;
-      httpTesting.expectOne('http://itqrestaurante.doasp.net/auth/login').flush({ token });
+      httpTesting.expectOne('/api/auth/login').flush({ token });
       expect(auth.inicio()).toBe(caso.ruta);
     }
   });
@@ -134,7 +134,7 @@ describe('Auth', () => {
       rol: 'Cliente',
     };
     TestBed.inject(HttpTestingController)
-      .expectOne('http://itqrestaurante.doasp.net/auth/registro-cliente')
+      .expectOne('/api/auth/registro-cliente')
       .flush({ token, usuario });
 
     expect(response).toEqual({ token, expira: null, usuario });
@@ -168,7 +168,7 @@ describe('Auth', () => {
 
     auth.actualizarPerfil(datos).subscribe();
     const request = TestBed.inject(HttpTestingController).expectOne(
-      'http://itqrestaurante.doasp.net/auth/perfil',
+      '/api/auth/perfil',
     );
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(datos);

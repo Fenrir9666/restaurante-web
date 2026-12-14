@@ -50,7 +50,7 @@ describe('RegistroCliente', () => {
     fixture.componentInstance.registrar();
     const token = `header.${btoa(JSON.stringify({ role: 'Cliente' }))}.signature`;
     const request = TestBed.inject(HttpTestingController).expectOne(
-      'http://itqrestaurante.doasp.net/auth/registro-cliente',
+      '/api/auth/registro-cliente',
     );
     expect(request.request.body).toEqual({
       nombre: 'Ana',
@@ -78,7 +78,7 @@ describe('RegistroCliente', () => {
 
     fixture.componentInstance.registrar();
     TestBed.inject(HttpTestingController)
-      .expectOne('http://itqrestaurante.doasp.net/auth/registro-cliente')
+      .expectOne('/api/auth/registro-cliente')
       .flush({}, { status: 409, statusText: 'Conflict' });
 
     expect(fixture.componentInstance.error()).toContain('Ya existe');
