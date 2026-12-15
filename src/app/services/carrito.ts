@@ -23,12 +23,18 @@ export class Carrito {
     });
   }
 
-  agregar(plato: Plato): void {
+  agregar(plato: Plato, cantidad = 1): void {
+    if (!Number.isInteger(cantidad) || cantidad < 1) {
+      throw new RangeError('La cantidad debe ser un entero mayor que cero.');
+    }
+
     this.items.update((lista) => {
       const yaEsta = lista.find((i) => i.plato.id === plato.id);
       return yaEsta
-        ? lista.map((i) => (i.plato.id === plato.id ? { ...i, cantidad: i.cantidad + 1 } : i))
-        : [...lista, { plato, cantidad: 1 }];
+        ? lista.map((i) =>
+            i.plato.id === plato.id ? { ...i, cantidad: i.cantidad + cantidad } : i,
+          )
+        : [...lista, { plato, cantidad }];
     });
   }
 

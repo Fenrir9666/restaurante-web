@@ -36,7 +36,17 @@ describe('CartaP', () => {
       providers: [
         provideHttpClient(),
         provideRouter([]),
-        { provide: MenuApi, useValue: { listar: () => of(platos) } },
+        {
+          provide: MenuApi,
+          useValue: {
+            listar: () => of(platos),
+            categorias: () =>
+              of([
+                { id: 1, nombre: 'Entradas' },
+                { id: 2, nombre: 'Postres' },
+              ]),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -51,6 +61,9 @@ describe('CartaP', () => {
 
   it('filters dishes and adds them to the shared cart from the card', () => {
     component.busqueda.set('sopa');
+    expect(component.filtrados().map((plato) => plato.id)).toEqual([1]);
+
+    component.busqueda.set('tradicional');
     expect(component.filtrados().map((plato) => plato.id)).toEqual([1]);
 
     component.busqueda.set('');

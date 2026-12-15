@@ -6,10 +6,12 @@ export interface Plato {
   categoriaId: number;
   categoria: string;
   disponible: boolean;
+  imagenUrl?: string | null;
 }
 
 export type PlatoGuardar = Pick<
   Plato,
   'nombre' | 'descripcion' | 'precio' | 'categoriaId'
 > &
+  Partial<Pick<Plato, 'imagenUrl'>> &
   Partial<Pick<Plato, 'disponible'>>;

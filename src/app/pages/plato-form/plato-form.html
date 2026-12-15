@@ -8,60 +8,108 @@
   <section class="form-panel" aria-label="Datos del plato">
     @if (error()) {
       <p class="form-error" role="alert">{{ error() }}</p>
+      @if (id !== null) {
+        <button type="button" class="retry-button" (click)="cargarPlato()">Reintentar plato</button>
+      }
     }
 
-    <form [formGroup]="form" (ngSubmit)="guardar()">
-      <div class="form-field">
-        <label for="nombre">Nombre del plato</label>
-        <input
-          id="nombre"
-          formControlName="nombre"
-          maxlength="100"
-          autocomplete="off"
-          placeholder="Ej. Enchiladas de la casa"
-        />
-        @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
-          <small class="field-error">Escribe el nombre del plato.</small>
-        }
-      </div>
-
-      <div class="form-field">
-        <label for="descripcion">Descripción</label>
-        <textarea
-          id="descripcion"
-          formControlName="descripcion"
-          maxlength="250"
-          rows="4"
-          placeholder="Describe brevemente sus ingredientes."
-        ></textarea>
-      </div>
-
-      <div class="form-row">
+    @if (errorCategorias()) {
+      <p class="form-error" role="alert">{{ errorCategorias() }}</p>
+      <button type="button" class="retry-button" (click)="cargarCategorias()">
+        Reintentar categorías
+      </button>
+    } @else if (cargandoCategorias() || cargandoPlato()) {
+      <p class="form-status" role="status">Cargando datos del formulario…</p>
+    } @else if (idInvalido) {
+      <a class="form-back-link" routerLink="/admin/platos">Volver a platos</a>
+    } @else if (categorias().length === 0) {
+      <p class="form-status" role="status">Registra una categoría antes de crear platos.</p>
+    } @else if (error() && id !== null) {
+      <a class="form-back-link" routerLink="/admin/platos">Volver a platos</a>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
         <div class="form-field">
-          <label for="precio">Precio</label>
-          <div class="price-input">
-            <span aria-hidden="true">$</span>
-            <input id="precio" type="number" min="0.01" step="0.01" formControlName="precio" />
+          <label for="nombre">Nombre del plato</label>
+          <input
+            id="nombre"
+            formControlName="nombre"
+            maxlength="100"
+            autocomplete="off"
+            placeholder="Ej. Enchiladas de la casa"
+            [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+          />
+          @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
+            <small class="field-error">Escribe el nombre del plato.</small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            formControlName="descripcion"
+            maxlength="250"
+            rows="4"
+            placeholder="Describe brevemente sus ingredientes."
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="precio">Precio</label>
+            <div class="price-input">
+              <span aria-hidden="true">$</span>
+              <input id="precio" type="number" min="0.01" step="0.01" formControlName="precio" />
+            </div>
+            @if (form.controls.precio.touched && form.controls.precio.invalid) {
+              <small class="field-error">El precio debe ser mayor a cero.</small>
+            }
           </div>
-          @if (form.controls.precio.touched && form.controls.precio.invalid) {
-            <small class="field-error">El precio debe ser mayor a cero.</small>
-          }
+
+          <div class="form-field">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" formControlName="categoriaId">
+              <option [ngValue]="0" disabled>Selecciona una categoría</option>
+              @for (categoria of categorias(); track categoria.id) {
+                <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+              }
+            </select>
+            @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
+              <small class="field-error">Selecciona una categoría válida.</small>
+            }
+          </div>
         </div>
 
         <div class="form-field">
-          <label for="categoria">Identificador de categoría</label>
-          <input id="categoria" type="number" min="1" step="1" formControlName="categoriaId" />
-          @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
-            <small class="field-error">Ingresa un identificador válido.</small>
+          <label for="imagen-url">URL de imagen <span>(opcional)</span></label>
+          <input
+            id="imagen-url"
+            type="url"
+            formControlName="imagenUrl"
+            maxlength="2048"
+            autocomplete="url"
+            placeholder="https://ejemplo.com/platillo.jpg"
+            [attr.aria-invalid]="form.controls.imagenUrl.touched && form.controls.imagenUrl.invalid"
+          />
+          @if (form.controls.imagenUrl.touched && form.controls.imagenUrl.invalid) {
+            <small class="field-error">Ingresa una URL que comience con http:// o https://.</small>
+          }
+          @if (form.controls.imagenUrl.value) {
+            <img
+              class="image-preview"
+              [src]="form.controls.imagenUrl.value"
+              alt="Vista previa del plato"
+              (error)="usarImagenAlternativa($event)"
+            />
           }
         </div>
-      </div>
 
-      <div class="form-actions">
-        <button type="submit" [disabled]="guardando()">
-          {{ guardando() ? 'Guardando…' : 'Guardar plato' }}
-        </button>
-      </div>
-    </form>
+        <div class="form-actions">
+          <button type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar plato' }}
+          </button>
+        </div>
+      </form>
+    }
   </section>
 </main>

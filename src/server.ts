@@ -4,7 +4,7 @@
  * Además de renderizar la aplicación Angular, actúa como proxy para el backend:
  * las peticiones a /api/* se reenvían a BACKEND_ORIGIN. Así el navegador habla
  * siempre con el mismo origen (HTTPS), evitando el bloqueo por "mixed content"
- * (el backend solo responde por HTTP) y las restricciones CORS del backend.
+ * y las restricciones CORS del backend.
  */
 import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
 import {
@@ -19,7 +19,25 @@ const angularAppEngine = new AngularAppEngine({
 });
 
 // Backend ASP.NET que expone /auth, /platos, /categorias, /pedidos y /reportes.
-const BACKEND_ORIGIN = 'http://itqrestaurante.doasp.net';
+const backendUrl = new URL(
+  process.env['BACKEND_ORIGIN'] ?? 'http://itqrestaurante.doasp.net',
+);
+const backendEsLocal = ['localhost', '127.0.0.1', '[::1]'].includes(backendUrl.hostname);
+const backendHttpPermitido =
+  backendEsLocal || backendUrl.origin === 'http://itqrestaurante.doasp.net';
+if (
+  (backendUrl.protocol !== 'https:' && !(backendUrl.protocol === 'http:' && backendHttpPermitido)) ||
+  backendUrl.username ||
+  backendUrl.password ||
+  backendUrl.pathname !== '/' ||
+  backendUrl.search ||
+  backendUrl.hash
+) {
+  throw new Error(
+    'BACKEND_ORIGIN debe ser HTTPS, o HTTP solo para localhost o itqrestaurante.doasp.net, y no puede incluir credenciales ni rutas.',
+  );
+}
+const BACKEND_ORIGIN = backendUrl.origin;
 const API_PREFIX = '/api';
 
 // Cabeceras que se reenvían al backend y de vuelta al navegador.
@@ -60,7 +78,8 @@ async function proxyBackend(request: Request, url: URL): Promise<Response> {
       statusText: respuesta.statusText,
       headers: headersRespuesta,
     });
-  } catch {
+  } catch (error) {
+    console.error('No se pudo conectar con el backend configurado.', error);
     return Response.json({ mensaje: 'No se pudo conectar con el backend.' }, { status: 502 });
   }
 }

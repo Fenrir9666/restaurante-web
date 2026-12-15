@@ -37,6 +37,11 @@
   <section class="admin-table-panel" aria-label="Listado de platos">
     @if (cargando()) {
       <p class="table-message" role="status">Cargando platos…</p>
+    } @else if (error()) {
+      <div class="table-message">
+        <p>No se pudieron cargar los platos.</p>
+        <button type="button" class="table-retry" (click)="cargarPlatos()">Reintentar</button>
+      </div>
     } @else if (platos().length === 0) {
       <p class="table-message">No hay platos registrados.</p>
     } @else if (filtrados().length === 0) {

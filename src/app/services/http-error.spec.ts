@@ -27,4 +27,21 @@ describe('mensajeDeError', () => {
 
     expect(mensajeDeError(error, 'guardar el plato')).toBe('El precio no es válido.');
   });
+
+  it('uses backend conflict details when a category cannot be deleted', () => {
+    const error = new HttpErrorResponse({
+      status: 409,
+      error: { message: 'La categoría tiene platos asociados.' },
+    });
+
+    expect(mensajeDeError(error, 'eliminar la categoría')).toBe(
+      'La categoría tiene platos asociados.',
+    );
+  });
+
+  it('provides a clear fallback for conflicts without a backend message', () => {
+    const error = new HttpErrorResponse({ status: 409 });
+
+    expect(mensajeDeError(error, 'guardar la categoría')).toContain('ya existe');
+  });
 });

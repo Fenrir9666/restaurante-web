@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title">
+  <title id="title">Imagen de platillo no disponible</title>
+  <rect width="800" height="600" fill="#f1f3ed"/>
+  <circle cx="400" cy="300" r="155" fill="#fff" stroke="#d9dfd5" stroke-width="12"/>
+  <circle cx="400" cy="300" r="110" fill="#e8ede5"/>
+  <path d="M330 325c25-55 115-55 140 0-30 38-110 38-140 0Z" fill="#71845d"/>
+  <circle cx="360" cy="280" r="12" fill="#d6a62e"/>
+  <circle cx="410" cy="270" r="12" fill="#a3443b"/>
+  <circle cx="445" cy="300" r="12" fill="#d6a62e"/>
+  <text x="400" y="510" fill="#65716a" font-family="sans-serif" font-size="26" text-anchor="middle">Imagen no disponible</text>
+</svg>

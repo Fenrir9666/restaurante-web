@@ -1,0 +1,63 @@
+<main class="dish-detail-page">
+  <a class="back-link" routerLink="/carta">← Volver a la carta</a>
+
+  @if (error()) {
+    <section class="detail-state detail-error" role="alert">
+      <p>{{ error() }}</p>
+      @if (id !== null) {
+        <button type="button" (click)="cargar()">Reintentar</button>
+      }
+    </section>
+  } @else if (cargando()) {
+    <p class="detail-state" role="status">Cargando el plato…</p>
+  } @else if (plato(); as item) {
+    <article class="dish-detail">
+      <img
+        class="dish-detail-image"
+        [src]="item.imagenUrl || imagenAlternativa"
+        [alt]="'Imagen de ' + item.nombre + '. ' + item.descripcion"
+        (error)="usarImagenAlternativa($event)"
+      />
+      <div class="dish-detail-content">
+        <p class="eyebrow">{{ item.categoria }}</p>
+        <h1>{{ item.nombre }}</h1>
+        <p class="dish-description">{{ item.descripcion }}</p>
+        <p class="dish-price">{{ item.precio | currency: 'MXN' : 'symbol' : '1.2-2' }}</p>
+        <p
+          class="availability"
+          [class.unavailable]="!item.disponible"
+          role="status"
+        >
+          {{ item.disponible ? 'Disponible para ordenar' : 'No disponible actualmente' }}
+        </p>
+
+        @if (item.disponible) {
+          <div class="detail-actions">
+            <label for="cantidad-plato">Cantidad</label>
+            <input
+              id="cantidad-plato"
+              type="number"
+              min="1"
+              step="1"
+              [formControl]="cantidad"
+              (input)="agregado.set(false)"
+            />
+            @if (cantidad.touched && cantidad.invalid) {
+              <small class="field-error">Ingresa una cantidad entera mayor que cero.</small>
+            }
+            <button type="button" class="primary-button" (click)="agregarAlCarrito()">
+              Agregar al carrito
+            </button>
+          </div>
+          @if (agregado()) {
+            <p class="added-message" role="status">
+              {{ cantidad.value }}
+              {{ cantidad.value === 1 ? 'unidad agregada.' : 'unidades agregadas.' }}
+              <a routerLink="/carta">Volver a la carta y al carrito</a>
+            </p>
+          }
+        }
+      </div>
+    </article>
+  }
+</main>

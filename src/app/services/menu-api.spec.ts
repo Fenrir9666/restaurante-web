@@ -37,6 +37,7 @@ describe('MenuApi', () => {
       descripcion: 'Del día',
       precio: 45,
       categoriaId: 2,
+      imagenUrl: 'https://example.com/sopa.jpg',
     };
 
     service.obtener(7).subscribe();
@@ -58,6 +59,27 @@ describe('MenuApi', () => {
 
     service.eliminar(7).subscribe();
     const eliminar = httpTesting.expectOne('/api/platos/7');
+    expect(eliminar.request.method).toBe('DELETE');
+    eliminar.flush(null);
+  });
+
+  it('uses the conventional category CRUD endpoints', () => {
+    const datos = { nombre: 'Postres' };
+
+    service.crearCategoria(datos).subscribe();
+    const crear = httpTesting.expectOne('/api/categorias');
+    expect(crear.request.method).toBe('POST');
+    expect(crear.request.body).toEqual(datos);
+    crear.flush(null);
+
+    service.actualizarCategoria(3, datos).subscribe();
+    const actualizar = httpTesting.expectOne('/api/categorias/3');
+    expect(actualizar.request.method).toBe('PUT');
+    expect(actualizar.request.body).toEqual(datos);
+    actualizar.flush(null);
+
+    service.eliminarCategoria(3).subscribe();
+    const eliminar = httpTesting.expectOne('/api/categorias/3');
     expect(eliminar.request.method).toBe('DELETE');
     eliminar.flush(null);
   });

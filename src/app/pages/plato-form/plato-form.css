@@ -59,6 +59,7 @@
 }
 
 .form-field input,
+.form-field select,
 .form-field textarea {
   width: 100%;
   min-height: 48px;
@@ -76,7 +77,7 @@
 
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-  color: #78827b;
+  color: #65716a;
 }
 
 .form-row {
@@ -104,6 +105,40 @@
 .field-error {
   color: #762f2a;
   font-size: 0.82rem;
+}
+
+.image-preview {
+  display: block;
+  width: min(100%, 480px);
+  max-height: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-piedra);
+}
+
+.retry-button,
+.form-back-link {
+  display: inline-block;
+  min-height: 44px;
+  margin: 0.4rem 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-petroleo);
+  background: var(--color-blanco);
+  color: var(--color-petroleo);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.form-back-link {
+  height: auto;
+  text-decoration: none;
+}
+
+.form-status {
+  padding: 0.85rem 1rem;
+  background: #e8ede5;
+  color: var(--color-petroleo);
 }
 
 .form-error {

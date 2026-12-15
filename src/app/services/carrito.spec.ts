@@ -43,6 +43,13 @@ describe('Carrito', () => {
     expect(service.items()).toEqual([]);
   });
 
+  it('adds a selected quantity from a product detail view', () => {
+    service.agregar(plato, 3);
+
+    expect(service.items()).toEqual([{ plato, cantidad: 3 }]);
+    expect(service.total()).toBe(135);
+  });
+
   it('ignores malformed stored items when restoring the cart', () => {
     localStorage.setItem(
       'carrito',

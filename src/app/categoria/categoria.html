@@ -1,22 +1,123 @@
 <main class="category-page">
   <header class="category-heading">
     <div>
-      <p class="eyebrow">Catálogo</p>
+      <p class="eyebrow">Administración de catálogo</p>
       <h1>Categorías</h1>
-      <p>Consulta las familias que organizan la carta del restaurante.</p>
+      <p>Organiza las familias que aparecen en la carta del restaurante.</p>
     </div>
-    <span class="category-count">{{ categorias().length }} en catálogo</span>
+    <button class="category-primary-button" type="button" (click)="nuevaCategoria()">
+      Nueva categoría
+    </button>
   </header>
 
+  @if (error()) {
+    <p class="category-notice category-error" role="alert">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="category-notice category-success" role="status">{{ exito() }}</p>
+  }
+
+  @if (formularioVisible()) {
+    <section class="category-form-panel" aria-labelledby="category-form-title">
+      <h2 id="category-form-title">
+        {{ editandoId() === null ? 'Crear categoría' : 'Editar categoría' }}
+      </h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="category-field">
+          <label for="nombre-categoria">Nombre</label>
+          <input
+            id="nombre-categoria"
+            type="text"
+            formControlName="nombre"
+            maxlength="100"
+            autocomplete="off"
+            [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+            [attr.aria-describedby]="
+              form.controls.nombre.touched && form.controls.nombre.invalid
+                ? 'nombre-categoria-error'
+                : null
+            "
+          />
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <small id="nombre-categoria-error" class="category-field-error">
+              Ingresa un nombre de hasta 100 caracteres.
+            </small>
+          }
+        </div>
+        <div class="category-form-actions">
+          <button class="category-primary-button" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar categoría' }}
+          </button>
+          <button
+            type="button"
+            class="category-secondary-button"
+            [disabled]="guardando()"
+            (click)="cancelarEdicion()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
   <section class="category-list" aria-label="Categorías de platos">
-    @for (c of categorias(); track c.id) {
-      <article class="category-row">
-        <span class="category-number">{{ c.id }}</span>
-        <h2>{{ c.nombre }}</h2>
-        <span class="category-caption">Categoría de menú</span>
-      </article>
-    } @empty {
+    @if (cargando()) {
       <p class="category-empty" role="status">Cargando categorías…</p>
+    } @else if (error()) {
+      <div class="category-empty">
+        <p>No se pudieron cargar las categorías.</p>
+        <button
+          type="button"
+          class="category-secondary-button"
+          (click)="cargarCategorias()"
+        >
+          Reintentar
+        </button>
+      </div>
+    } @else if (categorias().length === 0) {
+      <p class="category-empty" role="status">No hay categorías registradas.</p>
+    } @else {
+      <p class="category-count">{{ categorias().length }} en catálogo</p>
+      @for (c of categorias(); track c.id) {
+        <article class="category-row">
+          <span class="category-number" aria-hidden="true">{{ c.id }}</span>
+          <h2>{{ c.nombre }}</h2>
+          <div class="category-actions">
+            @if (confirmarId() === c.id) {
+              <span>¿Eliminar “{{ c.nombre }}”?</span>
+              <button
+                type="button"
+                class="category-delete-button"
+                [disabled]="eliminandoId() !== null"
+                (click)="eliminar(c)"
+              >
+                {{ eliminandoId() === c.id ? 'Eliminando…' : 'Confirmar' }}
+              </button>
+              <button
+                type="button"
+                class="category-secondary-button"
+                [disabled]="eliminandoId() !== null"
+                (click)="confirmarId.set(null)"
+              >
+                Cancelar
+              </button>
+            } @else {
+              <button type="button" class="category-secondary-button" (click)="editar(c)">
+                Editar
+              </button>
+              <button
+                type="button"
+                class="category-delete-button"
+                [disabled]="eliminandoId() !== null"
+                (click)="confirmarId.set(c.id)"
+              >
+                Eliminar
+              </button>
+            }
+          </div>
+        </article>
+      }
     }
   </section>
 </main>

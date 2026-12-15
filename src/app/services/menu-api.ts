@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Plato, PlatoGuardar } from '../models/plato';
-import { Categoria } from '../models/categoria';
+import { Categoria, CategoriaGuardar } from '../models/categoria';
 import { API_BASE_URL } from './api-url';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +13,18 @@ export class MenuApi {
   // --- Categorías ---
   categorias() {
     return this.http.get<Categoria[]>(this.categoriasUrl);
+  }
+
+  crearCategoria(categoria: CategoriaGuardar) {
+    return this.http.post<unknown>(this.categoriasUrl, categoria);
+  }
+
+  actualizarCategoria(id: number, categoria: CategoriaGuardar) {
+    return this.http.put<unknown>(`${this.categoriasUrl}/${id}`, categoria);
+  }
+
+  eliminarCategoria(id: number) {
+    return this.http.delete<void>(`${this.categoriasUrl}/${id}`);
   }
 
   // --- Platos (CRUD) ---

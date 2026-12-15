@@ -8,6 +8,7 @@ import {
   provideHttpClient,
   withInterceptors,
 } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
@@ -18,6 +19,7 @@ describe('authInterceptor', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([{ path: 'login', children: [] }]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -47,5 +49,30 @@ describe('authInterceptor', () => {
     const request = httpTesting.expectOne('https://example.com/data');
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush({});
+  });
+
+  it('clears the session after an API response rejects the token', () => {
+    localStorage.setItem('token', 'jwt-token');
+    let fallo = false;
+    http.get('/api/pedidos').subscribe({ error: () => (fallo = true) });
+
+    httpTesting.expectOne('/api/pedidos').flush(
+      { mensaje: 'No autorizado.' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    expect(fallo).toBe(true);
+    expect(localStorage.getItem('token')).toBeNull();
+  });
+
+  it('clears an expired token before sending the request', () => {
+    localStorage.setItem('token', 'jwt-token');
+    localStorage.setItem('expira', '2000-01-01T00:00:00.000Z');
+    http.get('/api/platos').subscribe();
+
+    const request = httpTesting.expectOne('/api/platos');
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    expect(localStorage.getItem('token')).toBeNull();
+    request.flush([]);
   });
 });

@@ -1,59 +1,79 @@
-# RestauranteItq
+# Restaurante ITQ
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Frontend de una tienda/restaurante con catálogo, carrito y checkout para clientes, además de herramientas de administración y operación de pedidos. Consume una API ASP.NET Core; la API y su base de datos no están incluidas en este repositorio.
 
-## Development server
+## Stack
 
-To start a local development server, run:
+- Angular 22 standalone, Router, formularios reactivos e hidratación SSR.
+- TypeScript 6 y RxJS 7.
+- Angular CLI/build 22.2, Express 5 para el manejador SSR y runtime de Angular para Netlify.
+- Vitest mediante el builder de pruebas de Angular.
 
-```bash
-ng serve
+Las versiones exactas están declaradas en [`package.json`](./package.json). El proyecto no fija una versión de Node en `engines`; utiliza una versión compatible con Angular CLI 22.
+
+## Funcionalidades
+
+- Carta con búsqueda por nombre/descripción, filtro por categoría, imágenes con fallback y detalle individual.
+- Carrito persistente en el navegador, cantidades, subtotales y total.
+- Registro e inicio de sesión de clientes, checkout, historial de pedidos y edición del perfil.
+- Administración de platos y categorías; tableros de cocina/mesero y consulta de pedidos/reportes.
+- Rutas con guardas de autenticación y roles. La API debe validar los permisos en el servidor; las guardas del navegador no sustituyen esa autorización.
+
+## Ejecutar en local
+
+Requisitos: Node.js y npm compatibles con Angular CLI 22. El `packageManager` declarado es npm 11.17.0.
+
+```powershell
+cd RestauranteItq
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abre `http://localhost:4200`. Para compilar:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Para ejecutar pruebas unitarias:
 
-```bash
-ng generate --help
+```powershell
+npm test -- --watch=false
 ```
 
-## Building
+El cliente usa `/api` como ruta base (configurada en `src/app/services/api-url.ts`), sin configuración Angular por entorno. El servidor SSR (`src/server.ts`) reenvía `/api/*` a `https://itqrestaurante.doasp.net`; permite sobrescribir el origen con `BACKEND_ORIGIN`, pero solo acepta HTTP para hosts locales. La URL del redirect de respaldo está en `netlify.toml` y debe cambiarse junto con el host SSR si cambia el backend.
 
-To build the project run:
+## API y contratos configurados
 
-```bash
-ng build
+- Catálogo: `GET /api/platos`, `GET /api/platos/{id}` y CRUD de platos.
+- Categorías: `GET /api/categorias`, `POST /api/categorias` con `{ "nombre": "..." }`, `PUT /api/categorias/{id}` con `{ "nombre": "..." }` y `DELETE /api/categorias/{id}`.
+- Imagen de plato: propiedad JSON `imagenUrl`, una URL HTTP/HTTPS; puede ser nula cuando no hay imagen.
+- Sesión, pedidos y reportes: rutas bajo `/api/auth`, `/api/pedidos` y `/api/reportes`.
+
+Los endpoints de escritura de categorías y el campo de imagen son el contrato acordado para este frontend. Deben existir con los mismos verbos, rutas, campos y permisos en el backend .NET. Las categorías con platos asociados pueden ser rechazadas por el backend (por ejemplo, con HTTP 409).
+
+La URL de producción configurada usa HTTPS. La prueba previa de conexión a ese host HTTPS fue reiniciada, por lo que TLS aún debe habilitarse y comprobarse en MonsterASP antes de desplegar; no se usa HTTP público como fallback porque el proxy transporta credenciales y tokens. No se configuran credenciales de prueba en este repositorio: clientes pueden registrarse en `/registro`; las cuentas de administrador, mesero y cocina deben ser proporcionadas o sembradas por el backend.
+
+## Despliegue en Netlify
+
+`netlify.toml` configura el build `npm run build`, publica `dist/RestauranteItq/browser`, instala `@netlify/angular-runtime`, reenvía `/api/*` al backend por HTTPS y sirve la aplicación para rutas del cliente. El manejador SSR contiene el mismo origen backend.
+
+1. Sube el repositorio a GitHub y conecta ese repositorio y la rama deseada en Netlify.
+2. Usa la configuración de build/publicación de `netlify.toml`.
+3. Comprueba en la URL de Netlify las rutas directas (`/carta`, `/platos/{id}` y rutas protegidas), imágenes, autenticación y llamadas API.
+4. Antes de probar login o pedidos, confirma que el backend responde por HTTPS. Revisa los logs de funciones de Netlify y la respuesta del backend, especialmente si cambia el host o devuelve `401`, `403` o `409`.
+
+No se declara un workflow de GitHub Actions en este frontend; la publicación depende de la integración del repositorio con Netlify.
+
+## Publicar cambios
+
+Desde la carpeta del proyecto, después de revisar las modificaciones y ejecutar pruebas/build:
+
+```powershell
+git status
+git add .
+git commit -m "Describe los cambios"
+git push origin main
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Netlify debe iniciar un nuevo deploy al recibir el push en la rama conectada. Comprueba que el deploy finalice sin errores antes de compartir la tienda.

@@ -34,6 +34,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/registro-cliente/registro-cliente').then((module) => module.RegistroCliente),
   },
+  {
+    path: 'platos/:id',
+    loadComponent: () =>
+      import('./pages/plato-detalle/plato-detalle').then((module) => module.PlatoDetalle),
+  },
 
   // Carta de platos (pública).
   { path: 'carta', component: CartaP },

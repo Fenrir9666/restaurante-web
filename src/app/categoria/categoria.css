@@ -10,7 +10,7 @@
 
 .category-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 2rem;
@@ -40,12 +40,108 @@
 }
 
 .category-count {
+  margin: 0;
   padding: 0.55rem 0.75rem;
   border-left: 3px solid var(--color-maiz);
   color: var(--color-petroleo);
   font-size: 0.85rem;
   font-weight: 700;
-  white-space: nowrap;
+}
+
+.category-form-panel {
+  margin-bottom: 2rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border-top: 3px solid var(--color-petroleo);
+  background: var(--color-blanco);
+}
+
+.category-form-panel h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+
+.category-form-panel form,
+.category-field {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.category-field label {
+  font-weight: 700;
+}
+
+.category-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #bac5b8;
+  background: var(--color-blanco);
+  color: var(--color-tinta);
+}
+
+.category-field-error,
+.category-error {
+  color: #762f2a;
+}
+
+.category-form-actions,
+.category-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.category-primary-button,
+.category-secondary-button,
+.category-delete-button {
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-petroleo);
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.category-secondary-button {
+  background: var(--color-blanco);
+  color: var(--color-petroleo);
+}
+
+.category-delete-button {
+  border-color: var(--color-jamaica);
+  background: var(--color-jamaica);
+}
+
+.category-primary-button:disabled,
+.category-secondary-button:disabled,
+.category-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.category-notice {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--color-hoja);
+  background: #e8ede5;
+}
+
+.category-notice.category-error {
+  border-color: var(--color-jamaica);
+  background: #f8e9e6;
+}
+
+.category-notice.category-success {
+  border-color: var(--color-hoja);
+}
+
+.category-count {
+  margin: 0.75rem 0;
 }
 
 .category-list {
@@ -106,7 +202,8 @@
     grid-template-columns: 44px minmax(0, 1fr);
   }
 
-  .category-caption {
-    grid-column: 2 / -1;
+  .category-actions {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 }

@@ -10,33 +10,60 @@
 
   <section class="menu-filters" aria-label="Buscar y filtrar platos">
     <label>
-      <span>Buscar plato</span>
+      <span>Buscar plato o descripción</span>
       <input
         type="search"
         name="busqueda"
-        placeholder="Nombre del plato"
+        placeholder="Ej. sopa, ingredientes..."
+        autocomplete="off"
         [ngModel]="busqueda()"
         (ngModelChange)="busqueda.set($event)"
       />
     </label>
     <label>
       <span>Categoría</span>
-      <select name="categoria" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)">
+      <select
+        name="categoria"
+        [disabled]="cargandoCategorias() || !!errorCategorias()"
+        [ngModel]="categoria()"
+        (ngModelChange)="categoria.set($event)"
+      >
         <option value="">Todas las categorías</option>
-        @for (nombreCategoria of categorias(); track nombreCategoria) {
-          <option [value]="nombreCategoria">{{ nombreCategoria }}</option>
+        @for (categoria of categorias(); track categoria.id) {
+          <option [value]="categoria.nombre">{{ categoria.nombre }}</option>
         }
       </select>
     </label>
   </section>
 
-  <section class="menu-list" aria-label="Platos del restaurante">
-    @for (p of filtrados(); track p.id) {
-      <app-tarjeta-plato [plato]="p" (agregar)="carrito.agregar($event)" />
-    } @empty {
-      <p class="menu-empty" role="status">No hay platos que coincidan con estos filtros.</p>
+  @if (errorPlatos()) {
+    <div class="menu-state menu-error" role="alert">
+      <p>{{ errorPlatos() }}</p>
+      <button type="button" (click)="cargarPlatos()">Reintentar</button>
+    </div>
+  } @else if (cargandoPlatos()) {
+    <p class="menu-state" role="status">Cargando la carta…</p>
+  } @else {
+    @if (cargandoCategorias()) {
+      <p class="menu-state" role="status">Cargando categorías…</p>
+    } @else if (errorCategorias()) {
+      <div class="menu-state menu-error" role="alert">
+        <p>{{ errorCategorias() }}</p>
+        <button type="button" (click)="cargarCategorias()">Reintentar categorías</button>
+      </div>
     }
-  </section>
+    <section class="menu-list" aria-label="Platos del restaurante">
+      @for (p of filtrados(); track p.id) {
+        <app-tarjeta-plato [plato]="p" (agregar)="carrito.agregar($event)" />
+      } @empty {
+        @if (platos().length === 0) {
+          <p class="menu-empty" role="status">Aún no hay platos disponibles en la carta.</p>
+        } @else {
+          <p class="menu-empty" role="status">No hay platos que coincidan con estos filtros.</p>
+        }
+      }
+    </section>
+  }
 
   <aside class="order-summary" aria-label="Resumen del pedido">
     <div class="order-summary-header">

@@ -1,10 +1,15 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { Categoria } from '../models/categoria';
+import { Plato } from '../models/plato';
 import { Auth } from '../services/auth';
 import { Carrito } from '../services/carrito';
+import { mensajeDeError } from '../services/http-error';
 import { MenuApi } from '../services/menu-api';
 import { TarjetaPlato } from './tarjeta-plato';
 
@@ -18,6 +23,7 @@ export class CartaP {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(MenuApi);
   private readonly auth = inject(Auth);
+  private readonly destroyRef = inject(DestroyRef);
   readonly carrito = inject(Carrito);
 
   constructor() {
@@ -25,25 +31,62 @@ export class CartaP {
     if (Number.isInteger(mesa) && mesa > 0) {
       this.carrito.ponerMesa(mesa);
     }
+
+    this.cargarPlatos();
+    this.cargarCategorias();
   }
 
-  readonly platos = toSignal(this.api.listar(), { initialValue: [] });
+  readonly platos = signal<Plato[]>([]);
+  readonly categorias = signal<Categoria[]>([]);
+  readonly cargandoPlatos = signal(true);
+  readonly cargandoCategorias = signal(true);
+  readonly errorPlatos = signal('');
+  readonly errorCategorias = signal('');
   readonly busqueda = signal('');
   readonly categoria = signal('');
-  readonly categorias = computed(() =>
-    [...new Set(this.platos().map((plato) => plato.categoria))].sort((a, b) => a.localeCompare(b)),
-  );
   readonly filtrados = computed(() => {
     const texto = this.busqueda().trim().toLocaleLowerCase();
     const categoriaSeleccionada = this.categoria();
 
     return this.platos().filter(
       (plato) =>
-        plato.nombre.toLocaleLowerCase().includes(texto) &&
+        `${plato.nombre} ${plato.descripcion}`.toLocaleLowerCase().includes(texto) &&
         (!categoriaSeleccionada || plato.categoria === categoriaSeleccionada),
     );
   });
   readonly rutaConfirmacion = computed(() =>
     this.auth.tieneRol(['Administrador', 'Mesero', 'Cocina']) ? '/pedido' : '/confirmar-pedido',
   );
+
+  cargarPlatos(): void {
+    this.errorPlatos.set('');
+    this.cargandoPlatos.set(true);
+    this.api
+      .listar()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.cargandoPlatos.set(false)),
+      )
+      .subscribe({
+        next: (platos) => this.platos.set(platos),
+        error: (error: HttpErrorResponse) =>
+          this.errorPlatos.set(mensajeDeError(error, 'cargar la carta')),
+      });
+  }
+
+  cargarCategorias(): void {
+    this.errorCategorias.set('');
+    this.cargandoCategorias.set(true);
+    this.api
+      .categorias()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.cargandoCategorias.set(false)),
+      )
+      .subscribe({
+        next: (categorias) => this.categorias.set(categorias),
+        error: (error: HttpErrorResponse) =>
+          this.errorCategorias.set(mensajeDeError(error, 'cargar las categorías')),
+      });
+  }
 }

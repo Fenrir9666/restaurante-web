@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.dish-detail-page {
+  width: min(1080px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) 0;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.dish-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--color-blanco);
+}
+
+.dish-detail-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-piedra);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--color-hoja);
+  font-weight: 700;
+}
+
+.dish-detail h1 {
+  margin: 0;
+  color: var(--color-petroleo);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.dish-description {
+  margin: 1rem 0;
+  color: var(--color-muted);
+}
+
+.dish-price {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.availability {
+  color: #3e5730;
+  font-weight: 700;
+}
+
+.availability.unavailable {
+  color: #762f2a;
+}
+
+.detail-actions {
+  display: grid;
+  max-width: 360px;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.detail-actions label {
+  font-weight: 700;
+}
+
+.detail-actions input {
+  min-height: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #bac5b8;
+  color: var(--color-tinta);
+}
+
+.primary-button,
+.detail-state button {
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-petroleo);
+  background: var(--color-petroleo);
+  color: var(--color-blanco);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.added-message {
+  color: #3e5730;
+}
+
+.field-error,
+.detail-error {
+  color: #762f2a;
+}
+
+.detail-state {
+  padding: 1rem;
+  border-left: 4px solid var(--color-hoja);
+  background: var(--color-blanco);
+}
+
+.detail-error {
+  border-color: var(--color-jamaica);
+}
+
+@media (max-width: 700px) {
+  .dish-detail-page {
+    width: min(100% - 2rem, 1080px);
+  }
+
+  .dish-detail {
+    grid-template-columns: 1fr;
+  }
+}
