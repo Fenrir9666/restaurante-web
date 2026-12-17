@@ -80,7 +80,7 @@
         @for (item of carrito.items(); track item.plato.id) {
           <li>
             <span>{{ item.cantidad }} × {{ item.plato.nombre }}</span>
-            <span>{{ item.plato.precio * item.cantidad | currency }}</span>
+            <span>{{ item.plato.precio * item.cantidad | currency: 'USD':'symbol':'1.2-2' }}</span>
           </li>
         }
       </ul>
@@ -88,7 +88,7 @@
 
     <p class="order-total">
       <span>Total</span>
-      <strong>{{ carrito.total() | currency }}</strong>
+      <strong>{{ carrito.total() | currency: 'USD':'symbol':'1.2-2' }}</strong>
     </p>
   </aside>
 </main>

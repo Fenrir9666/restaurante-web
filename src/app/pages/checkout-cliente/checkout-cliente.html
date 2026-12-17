@@ -21,7 +21,7 @@
         </div>
         <div>
           <dt>Total</dt>
-          <dd>{{ pedido.total | currency: 'MXN' : 'symbol' : '1.2-2' }}</dd>
+          <dd>{{ pedido.total | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
         </div>
       </dl>
       <div class="confirmation-actions">
@@ -50,7 +50,7 @@
             <article class="checkout-item">
               <div class="item-info">
                 <h3>{{ item.plato.nombre }}</h3>
-                <p>{{ item.plato.precio | currency: 'MXN' : 'symbol' : '1.2-2' }} por plato</p>
+                <p>{{ item.plato.precio | currency: 'USD' : 'symbol' : '1.2-2' }} por plato</p>
               </div>
               <div class="item-controls" [attr.aria-label]="'Cantidad de ' + item.plato.nombre">
                 <button
@@ -73,7 +73,7 @@
                 </button>
               </div>
               <strong class="item-subtotal">
-                {{ item.plato.precio * item.cantidad | currency: 'MXN' : 'symbol' : '1.2-2' }}
+                {{ item.plato.precio * item.cantidad | currency: 'USD' : 'symbol' : '1.2-2' }}
               </strong>
             </article>
           }
@@ -82,7 +82,7 @@
 
       <p class="checkout-total">
         <span>Total</span>
-        <strong>{{ carrito.total() | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+        <strong>{{ carrito.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
       </p>
     </section>
 

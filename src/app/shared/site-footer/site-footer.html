@@ -1,0 +1,19 @@
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <p class="footer-brand">{{ restaurante.nombre }}</p>
+      <p>Cocina ecuatoriana para compartir.</p>
+    </div>
+    <nav aria-label="Enlaces del pie de página">
+      <a routerLink="/carta">Carta</a>
+      <a routerLink="/mis-pedidos">Mis pedidos</a>
+      <a routerLink="/registro">Registrarse</a>
+    </nav>
+    <address>
+      <strong>{{ restaurante.ubicacion }}</strong>
+      <span>{{ restaurante.horarios }}</span>
+      <a [href]="'mailto:' + restaurante.correo">{{ restaurante.correo }}</a>
+    </address>
+  </div>
+  <p class="footer-copy">© {{ year }} {{ restaurante.nombre }}. Todos los derechos reservados.</p>
+</footer>

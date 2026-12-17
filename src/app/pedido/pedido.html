@@ -49,7 +49,7 @@
                   <b>{{ i.cantidad }}</b>
                   <button type="button" (click)="carrito.cambiar(i.plato.id, 1)">+</button>
                 </td>
-                <td>{{ i.plato.precio * i.cantidad | currency }}</td>
+                <td>{{ i.plato.precio * i.cantidad | currency: 'USD':'symbol':'1.2-2' }}</td>
                 <td>
                   <button type="button" class="remove-button" (click)="carrito.quitar(i.plato.id)">
                     Quitar
@@ -63,7 +63,7 @@
 
       <div class="total-row">
         <span>Total del carrito</span>
-        <strong>{{ carrito.total() | currency }}</strong>
+        <strong>{{ carrito.total() | currency: 'USD':'symbol':'1.2-2' }}</strong>
       </div>
 
       <div class="cart-actions">
@@ -133,7 +133,7 @@
                 <option [ngValue]="null">Selecciona un plato</option>
                 @for (plato of platosDisponibles(); track plato.id) {
                   <option [ngValue]="plato.id">
-                    {{ plato.nombre }} — {{ plato.precio | currency }}
+                    {{ plato.nombre }} — {{ plato.precio | currency: 'USD':'symbol':'1.2-2' }}
                   </option>
                 }
               </select>
@@ -172,14 +172,14 @@
               @for (linea of resumen(); track linea.indice) {
                 <li>
                   <span>{{ linea.cantidad }} × {{ linea.plato.nombre }}</span>
-                  <strong>{{ linea.subtotal | currency }}</strong>
+                  <strong>{{ linea.subtotal | currency: 'USD':'symbol':'1.2-2' }}</strong>
                 </li>
               }
             </ul>
           }
           <div class="total-row">
             <span>Total</span>
-            <strong>{{ total() | currency }}</strong>
+            <strong>{{ total() | currency: 'USD':'symbol':'1.2-2' }}</strong>
           </div>
         </div>
 
@@ -264,13 +264,13 @@
               @for (detalle of pedido.detalles; track detalle.id) {
                 <li>
                   <span>{{ detalle.cantidad }} × {{ detalle.plato }}</span>
-                  <span>{{ detalle.subtotal | currency }}</span>
+                  <span>{{ detalle.subtotal | currency: 'USD':'symbol':'1.2-2' }}</span>
                 </li>
               }
             </ul>
             <div class="order-total">
               <span>Total</span>
-              <strong>{{ pedido.total | currency }}</strong>
+              <strong>{{ pedido.total | currency: 'USD':'symbol':'1.2-2' }}</strong>
             </div>
           </article>
         }

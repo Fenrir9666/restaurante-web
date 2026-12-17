@@ -88,4 +88,17 @@ describe('Carrito', () => {
     service = TestBed.inject(Carrito);
     expect(service.mesa()).toBeNull();
   });
+
+  it('merges guest items into a user cart and resets it on logout', () => {
+    service.agregar(plato, 2);
+    service.activarUsuario(12);
+
+    expect(service.items()).toEqual([{ plato, cantidad: 2 }]);
+    expect(localStorage.getItem('carrito_guest')).toBeNull();
+
+    service.limpiarSesion();
+    expect(service.items()).toEqual([]);
+    expect(service.cantidad()).toBe(0);
+    expect(localStorage.getItem('carrito_usuario_12')).toBeNull();
+  });
 });

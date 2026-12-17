@@ -4,8 +4,9 @@ import { Plato } from '../models/plato';
 
 @Injectable({ providedIn: 'root' })
 export class Carrito {
-  // Lo que hay en el carrito. Arranca con lo guardado en el navegador.
-  readonly items = signal<ItemCarrito[]>(this.leerStorage());
+  private readonly claveGuest = 'carrito_guest';
+  private usuarioActivo: number | null = null;
+  readonly items = signal<ItemCarrito[]>(this.leerGuestStorage());
   readonly mesa = signal<number | null>(this.leerMesa());
 
   // Se recalculan solos cuando cambia items.
@@ -18,9 +19,55 @@ export class Carrito {
     // Cada vez que cambia items, se guarda: si recargas la página, el carrito sigue ahí.
     effect(() => {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('carrito', JSON.stringify(this.items()));
+        this.persistirItems();
       }
     });
+  }
+
+  activarUsuario(usuarioId: number | null): void {
+    if (typeof localStorage === 'undefined') {
+      this.usuarioActivo = usuarioId;
+      return;
+    }
+
+    if (usuarioId === null) {
+      this.usuarioActivo = null;
+      this.items.set(this.leerGuestStorage());
+      return;
+    }
+
+    if (this.usuarioActivo === usuarioId) {
+      return;
+    }
+
+    const invitado = this.usuarioActivo === null ? this.items() : this.leerGuestStorage();
+    const guardadoUsuario = this.leerStorage(this.claveUsuario(usuarioId));
+    const combinado = this.combinarItems(guardadoUsuario, invitado);
+
+    this.usuarioActivo = usuarioId;
+    localStorage.setItem(this.claveUsuario(usuarioId), JSON.stringify(combinado));
+    localStorage.removeItem(this.claveGuest);
+    localStorage.removeItem('carrito');
+    this.items.set(combinado);
+  }
+
+  limpiarSesion(): void {
+    if (typeof localStorage === 'undefined') {
+      this.usuarioActivo = null;
+      this.items.set([]);
+      this.mesa.set(null);
+      return;
+    }
+
+    if (this.usuarioActivo !== null) {
+      localStorage.removeItem(this.claveUsuario(this.usuarioActivo));
+    }
+    this.usuarioActivo = null;
+    localStorage.removeItem(this.claveGuest);
+    localStorage.removeItem('carrito');
+    localStorage.removeItem('mesa');
+    this.items.set([]);
+    this.mesa.set(null);
   }
 
   agregar(plato: Plato, cantidad = 1): void {
@@ -69,19 +116,64 @@ export class Carrito {
     }
   }
 
-  private leerStorage(): ItemCarrito[] {
+  private claveUsuario(usuarioId: number): string {
+    return `carrito_usuario_${usuarioId}`;
+  }
+
+  private leerGuestStorage(): ItemCarrito[] {
+    const actual = this.leerStorage(this.claveGuest);
+    if (actual.length > 0) {
+      return actual;
+    }
+
+    const legado = this.leerStorage('carrito');
+    if (legado.length > 0) {
+      localStorage.setItem(this.claveGuest, JSON.stringify(legado));
+      localStorage.removeItem('carrito');
+    }
+    return legado;
+  }
+
+  private leerStorage(clave: string): ItemCarrito[] {
     if (typeof localStorage === 'undefined') {
       return [];
     }
 
     try {
-      const almacenado: unknown = JSON.parse(localStorage.getItem('carrito') ?? '[]');
+      const almacenado: unknown = JSON.parse(localStorage.getItem(clave) ?? '[]');
       return Array.isArray(almacenado)
         ? almacenado.filter((item): item is ItemCarrito => this.esItemCarrito(item))
         : [];
     } catch {
       return [];
     }
+  }
+
+  private persistirItems(): void {
+    const clave =
+      this.usuarioActivo === null ? this.claveGuest : this.claveUsuario(this.usuarioActivo);
+    if (this.items().length === 0) {
+      localStorage.removeItem(clave);
+      localStorage.removeItem('carrito');
+      return;
+    }
+    localStorage.setItem(clave, JSON.stringify(this.items()));
+  }
+
+  private combinarItems(...grupos: ItemCarrito[][]): ItemCarrito[] {
+    const combinados = new Map<number, ItemCarrito>();
+    for (const grupo of grupos) {
+      for (const item of grupo) {
+        const existente = combinados.get(item.plato.id);
+        combinados.set(
+          item.plato.id,
+          existente
+            ? { ...existente, cantidad: existente.cantidad + item.cantidad }
+            : { ...item },
+        );
+      }
+    }
+    return [...combinados.values()];
   }
 
   private leerMesa(): number | null {

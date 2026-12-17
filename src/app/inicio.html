@@ -1,30 +1,117 @@
-<section class="home-hero">
-  <div class="hero-copy">
-    <p class="eyebrow">Restaurante ITQ · Cocina para compartir</p>
-    <h1>Una mesa abierta, sabores que reúnen.</h1>
-    <p class="hero-description">
-      Cocina honesta, ingredientes de temporada y un lugar para disfrutar sin prisa.
-    </p>
-    <div class="hero-actions">
-      <a class="button button-primary" routerLink="/carta">Explorar la carta</a>
-      <a class="text-link" [routerLink]="rutaPedidos()">Ver pedidos</a>
-    </div>
-  </div>
+<main class="home-page">
+  <section class="home-hero" aria-roledescription="carrusel" aria-label="Platos destacados">
+    @if (slideActual(); as plato) {
+      <div class="hero-copy">
+        <p class="eyebrow">Restaurante ITQ · Sabores ecuatorianos</p>
+        <h1>{{ plato.nombre }}</h1>
+        <p class="hero-description">{{ plato.descripcion }}</p>
+        <strong class="hero-price">{{ plato.precio | currency: 'USD':'symbol':'1.2-2' }}</strong>
+        <div class="hero-actions">
+          <a class="button button-primary" [routerLink]="['/platos', plato.id]">Ver plato</a>
+          <button type="button" class="button button-secondary" [disabled]="!plato.disponible" (click)="agregar(plato)">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="hero-slide">
+        <img [src]="plato.imagenUrl || imagenAlternativa" [alt]="'Imagen de ' + plato.nombre" (error)="usarImagenAlternativa($event)" />
+        <div class="hero-controls">
+          <button type="button" (click)="moverSlide(-1)" aria-label="Plato anterior">←</button>
+          <span>{{ slide() + 1 }} / {{ destacados().length }}</span>
+          <button type="button" (click)="moverSlide(1)" aria-label="Plato siguiente">→</button>
+        </div>
+      </div>
+    } @else {
+      <div class="hero-copy">
+        <p class="eyebrow">Restaurante ITQ · Cocina para compartir</p>
+        <h1>Una mesa abierta, sabores que reúnen.</h1>
+        <p class="hero-description">Conoce nuestra carta y encuentra tu próximo plato favorito.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" routerLink="/carta">Explorar la carta</a>
+          <a class="text-link" [routerLink]="rutaPedidos()">Ver pedidos</a>
+        </div>
+      </div>
+      <div class="hero-fallback" aria-label="Imagen de respaldo del restaurante">
+        <img [src]="imagenAlternativa" alt="Plato destacado de Restaurante ITQ" />
+      </div>
+    }
+  </section>
 
-  <aside class="hero-note" aria-label="La cocina de Restaurante ITQ">
-    <span class="note-index">01 / 03</span>
-    <div class="dish-stamp" aria-hidden="true">
-      <span>Hecho</span>
-      <strong>en casa</strong>
-    </div>
-    <p>De la cocina a la mesa, con cuidado en cada detalle.</p>
-  </aside>
-</section>
+  @if (cargando()) {
+    <p class="home-state" role="status">Cargando platos destacados…</p>
+  } @else if (error()) {
+    <p class="home-state home-error" role="alert">{{ error() }}</p>
+  }
 
-<section class="home-story">
-  <div>
-    <p class="eyebrow">El gusto de encontrarnos</p>
-    <h2>La buena comida empieza compartiendo.</h2>
-  </div>
-  <p>Recorre nuestra selección, descubre algo nuevo y encuentra tu próximo favorito en la carta.</p>
-</section>
+  <section class="featured-section" aria-labelledby="featured-title">
+    <header class="section-heading">
+      <div>
+        <p class="eyebrow">Selección especial</p>
+        <h2 id="featured-title">Platos y postres destacados</h2>
+      </div>
+      <a routerLink="/carta">Ver toda la carta</a>
+    </header>
+
+    @if (promociones().length > 0) {
+      <div class="featured-grid">
+        @for (item of promociones(); track item.plato.id) {
+          <article class="featured-card">
+            <div class="featured-image">
+              <img [src]="item.plato.imagenUrl || imagenAlternativa" [alt]="'Imagen de ' + item.plato.nombre" (error)="usarImagenAlternativa($event)" />
+              <span class="discount-badge">-{{ item.descuento }}%</span>
+            </div>
+            <h3>{{ item.plato.nombre }}</h3>
+            <p>{{ item.plato.descripcion }}</p>
+            <strong>{{ item.plato.precio | currency: 'USD':'symbol':'1.2-2' }}</strong>
+            <a [routerLink]="['/platos', item.plato.id]">Ver detalle</a>
+          </article>
+        }
+      </div>
+    } @else if (destacados().length > 0) {
+      <div class="featured-grid">
+        @for (plato of destacados().slice(0, 4); track plato.id) {
+          <article class="featured-card">
+            <div class="featured-image">
+              <img [src]="plato.imagenUrl || imagenAlternativa" [alt]="'Imagen de ' + plato.nombre" (error)="usarImagenAlternativa($event)" />
+            </div>
+            <h3>{{ plato.nombre }}</h3>
+            <p>{{ plato.descripcion }}</p>
+            <strong>{{ plato.precio | currency: 'USD':'symbol':'1.2-2' }}</strong>
+            <a [routerLink]="['/platos', plato.id]">Ver detalle</a>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="home-state">Los destacados aparecerán cuando haya platos disponibles en la carta.</p>
+    }
+  </section>
+
+  <section class="community-section" aria-labelledby="community-title">
+    <div class="community-copy">
+      <p class="eyebrow">Nuestra comunidad</p>
+      <h2 id="community-title">Síguenos y comparte tu experiencia</h2>
+      <p>Momentos de cocina, nuevos platos y recomendaciones del restaurante.</p>
+      <div class="social-links">
+        <a [href]="restaurante.redes.tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a [href]="restaurante.redes.instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a [href]="restaurante.redes.facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+      </div>
+    </div>
+    <div class="community-media">
+      @if (restaurante.tiktokEmbedUrl) {
+        <iframe
+          [src]="restaurante.tiktokEmbedUrl"
+          title="Video de TikTok del restaurante"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      } @else {
+        <div class="media-fallback">
+          <span>Conecta con nuestra cocina</span>
+          <a [href]="restaurante.redes.tiktok" target="_blank" rel="noopener noreferrer">Ver TikTok</a>
+        </div>
+      }
+    </div>
+  </section>
+</main>

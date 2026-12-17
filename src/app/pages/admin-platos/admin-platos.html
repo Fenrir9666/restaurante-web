@@ -66,7 +66,7 @@
                   <span class="dish-description">{{ plato.descripcion }}</span>
                 </td>
                 <td>{{ plato.categoria }}</td>
-                <td class="price-cell">{{ plato.precio | currency }}</td>
+                <td class="price-cell">{{ plato.precio | currency: 'USD':'symbol':'1.2-2' }}</td>
                 <td>
                   <span
                     [class]="

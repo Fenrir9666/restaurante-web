@@ -54,7 +54,7 @@
                 @for (detalle of pedido.detalles; track detalle.id) {
                   <li>
                     <strong>{{ detalle.cantidad }} × {{ detalle.plato }}</strong>
-                    <span>{{ detalle.subtotal | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
+                    <span>{{ detalle.subtotal | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
                   </li>
                 }
               </ul>

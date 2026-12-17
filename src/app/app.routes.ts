@@ -91,6 +91,14 @@ export const routes: Routes = [
   // Administración de categorías.
   { path: 'categorias', component: Categoria, ...SoloAdmin },
 
+  // Administración de usuarios.
+  {
+    path: 'admin/usuarios',
+    loadComponent: () =>
+      import('./pages/admin-usuarios/admin-usuarios').then((module) => module.AdminUsuarios),
+    ...SoloAdmin,
+  },
+
   // Reportes: requiere que rolGuard confirme el rol Administrador.
   { path: 'reporte', component: Reporte, ...SoloAdmin },
 

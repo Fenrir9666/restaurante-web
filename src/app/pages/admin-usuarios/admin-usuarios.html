@@ -1,0 +1,168 @@
+<main class="users-page">
+  <header class="users-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Usuarios</h1>
+      <p>Gestiona cuentas, roles y acceso al sistema.</p>
+    </div>
+    <button type="button" class="primary-button" (click)="nuevo()">Nuevo usuario</button>
+  </header>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="notice success" role="status">{{ exito() }}</p>
+  }
+
+  @if (formularioVisible()) {
+    <section class="users-form" aria-labelledby="users-form-title">
+      <h2 id="users-form-title">{{ editandoId() === null ? 'Crear usuario' : 'Editar usuario' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="usuario-nombre">Nombre</label>
+            <input id="usuario-nombre" type="text" formControlName="nombre" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="usuario-correo">Correo</label>
+            <input id="usuario-correo" type="email" formControlName="correo" autocomplete="email" />
+          </div>
+          @if (editandoId() === null) {
+            <div class="field">
+              <label for="usuario-password">Contraseña</label>
+              <input
+                id="usuario-password"
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+                minlength="8"
+              />
+              <small>Mínimo 8 caracteres. No se muestra después de crear la cuenta.</small>
+            </div>
+          }
+          <div class="field">
+            <label for="usuario-rol">Rol</label>
+            <select id="usuario-rol" formControlName="rol">
+              @for (rol of roles; track rol) {
+                <option [value]="rol">{{ rol }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="usuario-telefono">Teléfono</label>
+            <input id="usuario-telefono" type="tel" formControlName="telefono" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="usuario-direccion">Dirección</label>
+            <input id="usuario-direccion" type="text" formControlName="direccion" autocomplete="street-address" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar usuario' }}
+          </button>
+          <button type="button" class="secondary-button" (click)="cancelar()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="users-list" aria-labelledby="users-list-title">
+    <div class="filters">
+      <div class="field">
+        <label for="usuarios-busqueda">Buscar por nombre o correo</label>
+        <input
+          id="usuarios-busqueda"
+          type="search"
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)"
+        />
+      </div>
+      <div class="field">
+        <label for="usuarios-rol">Filtrar por rol</label>
+        <select
+          id="usuarios-rol"
+          [value]="rolFiltro()"
+          (change)="rolFiltro.set($any($event.target).value); cargar()"
+        >
+          <option value="">Todos</option>
+          @for (rol of roles; track rol) {
+            <option [value]="rol">{{ rol }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="usuarios-estado">Estado</label>
+        <select
+          id="usuarios-estado"
+          [value]="activoFiltro()"
+          (change)="activoFiltro.set($any($event.target).value); cargar()"
+        >
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </div>
+      <button type="button" class="secondary-button" (click)="cargar()">Actualizar</button>
+    </div>
+
+    @if (cargando()) {
+      <p class="notice" role="status">Cargando usuarios…</p>
+    } @else if (filtrados().length === 0) {
+      <p class="empty">No hay usuarios que coincidan con la búsqueda.</p>
+    } @else {
+      <div class="users-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Usuario</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of filtrados(); track usuario.id) {
+              <tr>
+                <td>
+                  <strong>{{ usuario.nombre }}</strong>
+                  <span>{{ usuario.correo }}</span>
+                </td>
+                <td>{{ usuario.rol }}</td>
+                <td>
+                  <span class="status" [class.inactive]="!usuario.activo">
+                    {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button type="button" class="secondary-button" (click)="editar(usuario)">Editar</button>
+                  @if (usuario.id === adminActualId() && usuario.activo) {
+                    <button type="button" class="secondary-button" disabled>Desactivar</button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      [disabled]="procesandoId() !== null"
+                      (click)="cambiarEstado(usuario)"
+                    >
+                      {{ usuario.activo ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  }
+                  @if (usuario.id === adminActualId()) {
+                    <button type="button" class="secondary-button" disabled>Eliminar</button>
+                  } @else if (confirmarEliminarId() === usuario.id) {
+                    <button type="button" class="delete-button" (click)="eliminar(usuario)">Confirmar</button>
+                    <button type="button" class="secondary-button" (click)="confirmarEliminarId.set(null)">Cancelar</button>
+                  } @else {
+                    <button type="button" class="delete-button" (click)="confirmarEliminarId.set(usuario.id)">Eliminar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

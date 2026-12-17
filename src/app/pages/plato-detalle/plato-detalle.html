@@ -22,7 +22,7 @@
         <p class="eyebrow">{{ item.categoria }}</p>
         <h1>{{ item.nombre }}</h1>
         <p class="dish-description">{{ item.descripcion }}</p>
-        <p class="dish-price">{{ item.precio | currency: 'MXN' : 'symbol' : '1.2-2' }}</p>
+        <p class="dish-price">{{ item.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</p>
         <p
           class="availability"
           [class.unavailable]="!item.disponible"

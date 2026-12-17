@@ -75,14 +75,14 @@
               @for (detalle of pedido.detalles; track detalle.id) {
                 <li>
                   <span>{{ detalle.cantidad }} × {{ detalle.plato }}</span>
-                  <span>{{ detalle.subtotal | currency: 'MXN' : 'symbol' : '1.2-2' }}</span>
+                  <span>{{ detalle.subtotal | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
                 </li>
               }
             </ul>
 
             <footer class="order-card-footer">
               <span>Total</span>
-              <strong>{{ pedido.total | currency: 'MXN' : 'symbol' : '1.2-2' }}</strong>
+              <strong>{{ pedido.total | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
               @if (pedido.estado === 'Pendiente') {
                 <button
                   type="button"

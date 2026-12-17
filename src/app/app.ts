@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Auth } from './services/auth';
 import { Carrito } from './services/carrito';
+import { SiteFooter } from './shared/site-footer/site-footer';
+import { WhatsappFloat } from './shared/whatsapp-float/whatsapp-float';
 
 @Component({
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterOutlet, SiteFooter, WhatsappFloat],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -18,11 +18,14 @@ import {
   storeToken,
 } from './auth-session';
 import { API_BASE_URL } from './api-url';
+import { Carrito } from './carrito';
+import { getTokenSubject } from './auth-session';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly carrito = inject(Carrito);
   private readonly url = `${API_BASE_URL}/auth`;
   private readonly tokenActual = signal<string | null>(getStoredToken());
 
@@ -38,6 +41,19 @@ export class Auth {
     }
     return getTokenRoles(this.tokenActual()).find((rol): rol is Rol => this.esRol(rol)) ?? null;
   });
+
+  constructor() {
+    const token = this.tokenActual();
+    if (token && this.estaLogueado()) {
+      const usuarioId =
+        typeof this.usuario()?.id === 'number'
+          ? this.usuario()?.id ?? null
+          : getTokenSubject(token);
+      this.carrito.activarUsuario(usuarioId);
+    } else if (token) {
+      this.limpiar();
+    }
+  }
 
   login(credenciales: LoginCredenciales): Observable<LoginRespuesta> {
     return this.http.post<unknown>(`${this.url}/login`, credenciales).pipe(
@@ -147,6 +163,7 @@ export class Auth {
     this.eliminarStorage('expira');
     this.eliminarStorage('usuario');
     this.usuario.set(null);
+    this.carrito.limpiarSesion();
   }
 
   salir(): void {
@@ -173,6 +190,11 @@ export class Auth {
       this.eliminarStorage('usuario');
     }
     this.usuario.set(respuesta.usuario);
+    const usuarioId =
+      typeof respuesta.usuario?.id === 'number'
+        ? respuesta.usuario.id
+        : getTokenSubject(respuesta.token);
+    this.carrito.activarUsuario(usuarioId);
   }
 
   private normalizarRespuesta(respuesta: unknown): LoginRespuesta {

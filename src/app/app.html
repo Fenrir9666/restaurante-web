@@ -57,6 +57,7 @@
           <a routerLink="/panel" (click)="cerrarMenu()">Panel</a>
           <a routerLink="/admin/platos" (click)="cerrarMenu()">Administrar platos</a>
           <a routerLink="/categorias" (click)="cerrarMenu()">Categorías</a>
+          <a routerLink="/admin/usuarios" (click)="cerrarMenu()">Usuarios</a>
           <a routerLink="/reporte" (click)="cerrarMenu()">Reporte</a>
         }
         @if (tieneRol(['Mesero', 'Administrador'])) {
@@ -105,3 +106,5 @@
 <main class="app-content">
   <router-outlet></router-outlet>
 </main>
+<app-site-footer></app-site-footer>
+<app-whatsapp-float></app-whatsapp-float>
