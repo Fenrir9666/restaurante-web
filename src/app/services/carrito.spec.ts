@@ -74,6 +74,21 @@ describe('Carrito', () => {
     expect(localStorage.getItem('mesa')).toBeNull();
   });
 
+  it('persists a validated QR table and clears it when switching to a traditional table', () => {
+    const mesaQr = { mesaId: 12, numeroMesa: 6, capacidad: 4 };
+    service.ponerMesaQr('token-qr', mesaQr);
+
+    expect(service.mesaQr()).toEqual({ tokenQr: 'token-qr', ...mesaQr });
+    expect(localStorage.getItem('mesa_qr')).toContain('"tokenQr":"token-qr"');
+    expect(service.mesa()).toBeNull();
+
+    service.ponerMesa(3);
+
+    expect(service.mesaQr()).toBeNull();
+    expect(localStorage.getItem('mesa_qr')).toBeNull();
+    expect(service.mesa()).toBe(3);
+  });
+
   it('restores a valid table from storage and ignores invalid values', () => {
     localStorage.setItem('mesa', '8');
     TestBed.resetTestingModule();

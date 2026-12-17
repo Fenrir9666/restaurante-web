@@ -98,7 +98,7 @@ describe('Auth', () => {
     const auth = TestBed.inject(Auth);
     const httpTesting = TestBed.inject(HttpTestingController);
     const casos = [
-      { rol: 'Administrador', ruta: '/panel' },
+      { rol: 'Administrador', ruta: '/admin/platos' },
       { rol: 'Mesero', ruta: '/mesero' },
       { rol: 'Cocina', ruta: '/cocina' },
       { rol: 'Cliente', ruta: '/mis-pedidos' },
@@ -167,9 +167,7 @@ describe('Auth', () => {
     };
 
     auth.actualizarPerfil(datos).subscribe();
-    const request = TestBed.inject(HttpTestingController).expectOne(
-      '/api/auth/perfil',
-    );
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/auth/perfil');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(datos);
     request.flush(datos);

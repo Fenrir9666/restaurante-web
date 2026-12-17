@@ -71,4 +71,17 @@ describe('PedidoApi', () => {
     expect(cancelRequest.request.body).toEqual({});
     cancelRequest.flush({});
   });
+
+  it('creates a public table order with its QR token', () => {
+    const pedidoQr = {
+      items: [{ platoId: 7, cantidad: 2 }],
+      notas: 'Sin cilantro',
+    };
+
+    api.crearQr('mesa-token', pedidoQr).subscribe();
+    const request = httpTesting.expectOne('/api/pedidos/qr/mesa-token');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(pedidoQr);
+    request.flush({ id: 32 }, { status: 201, statusText: 'Created' });
+  });
 });

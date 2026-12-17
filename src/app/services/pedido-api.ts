@@ -4,6 +4,7 @@ import {
   CambiarEstadoPedidoDto,
   CrearPedido,
   CrearPedidoCliente,
+  CrearPedidoQr,
   PedidoRespuesta,
 } from '../models/pedido';
 import { API_BASE_URL } from './api-url';
@@ -28,6 +29,13 @@ export class PedidoApi {
 
   crearCliente(pedido: CrearPedidoCliente) {
     return this.http.post<PedidoRespuesta>(this.pedidosUrl, pedido);
+  }
+
+  crearQr(tokenQr: string, pedido: CrearPedidoQr) {
+    return this.http.post<PedidoRespuesta>(
+      `${this.pedidosUrl}/qr/${encodeURIComponent(tokenQr)}`,
+      pedido,
+    );
   }
 
   cancelarPedido(id: number) {

@@ -47,9 +47,7 @@ describe('CheckoutCliente', () => {
     });
     component.confirmarPedido();
 
-    const request = TestBed.inject(HttpTestingController).expectOne(
-      '/api/pedidos',
-    );
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/pedidos');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       tipoPedido: 'Domicilio',
@@ -89,9 +87,7 @@ describe('CheckoutCliente', () => {
 
     component.confirmarPedido();
 
-    const request = TestBed.inject(HttpTestingController).expectOne(
-      '/api/pedidos',
-    );
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/pedidos');
     expect(request.request.body).toEqual({
       tipoPedido: 'Local',
       mesaId: 5,
@@ -110,6 +106,50 @@ describe('CheckoutCliente', () => {
       total: 45,
     });
     expect(component.carrito.mesa()).toBe(5);
+  });
+
+  it('submits a QR order by token and clears the QR context after confirmation', () => {
+    const component = TestBed.createComponent(CheckoutCliente).componentInstance;
+    component.carrito.ponerMesaQr('mesa-token', {
+      mesaId: 6,
+      numeroMesa: 3,
+      capacidad: 4,
+    });
+    component.carrito.agregar({
+      id: 8,
+      nombre: 'Sopa',
+      descripcion: 'Del día',
+      precio: 45,
+      categoriaId: 2,
+      categoria: 'Entradas',
+      disponible: true,
+    });
+    component.form.controls.notas.setValue('Sin cebolla');
+
+    component.confirmarPedido();
+
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/pedidos/qr/mesa-token');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      items: [{ platoId: 8, cantidad: 1 }],
+      notas: 'Sin cebolla',
+    });
+    request.flush(
+      {
+        id: 43,
+        mesaId: 6,
+        mesaNumero: 3,
+        numeroMesa: 3,
+        esPedidoQr: true,
+        estado: 'Pendiente',
+        total: 45,
+      },
+      { status: 201, statusText: 'Created' },
+    );
+
+    expect(component.carrito.items()).toEqual([]);
+    expect(component.carrito.mesaQr()).toBeNull();
+    expect(component.pedidoConfirmado()?.esPedidoQr).toBe(true);
   });
 
   it('allows changing or removing the active table before ordering', () => {

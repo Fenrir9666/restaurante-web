@@ -47,7 +47,7 @@ export class Auth {
     if (token && this.estaLogueado()) {
       const usuarioId =
         typeof this.usuario()?.id === 'number'
-          ? this.usuario()?.id ?? null
+          ? (this.usuario()?.id ?? null)
           : getTokenSubject(token);
       this.carrito.activarUsuario(usuarioId);
     } else if (token) {
@@ -145,7 +145,7 @@ export class Auth {
   inicio(): string {
     switch (this.rol()) {
       case 'Administrador':
-        return '/panel';
+        return '/admin/platos';
       case 'Mesero':
         return '/mesero';
       case 'Cocina':

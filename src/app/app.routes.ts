@@ -59,6 +59,11 @@ export const routes: Routes = [
     data: { roles: ['Cliente'] },
   },
   {
+    path: 'pedido-qr',
+    loadComponent: () =>
+      import('./pages/checkout-cliente/checkout-cliente').then((module) => module.CheckoutCliente),
+  },
+  {
     path: 'mis-pedidos',
     loadComponent: () =>
       import('./pages/mis-pedidos/mis-pedidos').then((module) => module.MisPedidos),
@@ -80,13 +85,17 @@ export const routes: Routes = [
     data: { roles: ['Cocina', 'Administrador'] },
   },
 
-  // Panel administrativo.
-  { path: 'panel', component: AdminPlatos, ...SoloAdmin },
-
   // Listado y formulario de administración de platos.
+  { path: 'panel', redirectTo: '/admin/platos', pathMatch: 'full' },
   { path: 'admin/platos', component: AdminPlatos, ...SoloAdmin },
   { path: 'admin/platos/nuevo', component: PlatoForm, ...SoloAdmin },
   { path: 'admin/platos/:id', component: PlatoForm, ...SoloAdmin },
+  {
+    path: 'admin/mesas',
+    loadComponent: () =>
+      import('./pages/admin-mesas/admin-mesas').then((module) => module.AdminMesas),
+    ...SoloAdmin,
+  },
 
   // Administración de categorías.
   { path: 'categorias', component: Categoria, ...SoloAdmin },

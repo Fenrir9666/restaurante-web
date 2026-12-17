@@ -1,0 +1,176 @@
+<main class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <p class="eyebrow">Administración del restaurante</p>
+      <h1>Mesas y códigos QR</h1>
+      <p>Administra las mesas y los códigos que permiten realizar pedidos desde el menú.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="admin-alert" role="alert">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="admin-success" role="status">{{ exito() }}</p>
+  }
+
+  <section class="mesa-form-panel" aria-labelledby="mesa-form-title">
+    <header>
+      <div>
+        <p class="eyebrow">{{ editandoId() === null ? 'Nueva mesa' : 'Editar mesa' }}</p>
+        <h2 id="mesa-form-title">
+          {{ editandoId() === null ? 'Registrar mesa' : 'Actualizar mesa' }}
+        </h2>
+      </div>
+      @if (editandoId() !== null) {
+        <button class="secondary-button" type="button" (click)="cancelarEdicion()">
+          Cancelar edición
+        </button>
+      }
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <label>
+        <span>Número de mesa</span>
+        <input type="number" min="1" step="1" formControlName="numero" />
+        @if (form.controls.numero.touched && form.controls.numero.invalid) {
+          <small>Ingresa un número entero mayor que cero.</small>
+        }
+      </label>
+      <label>
+        <span>Capacidad</span>
+        <input type="number" min="1" step="1" formControlName="capacidad" />
+        @if (form.controls.capacidad.touched && form.controls.capacidad.invalid) {
+          <small>Ingresa una capacidad válida.</small>
+        }
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="activa" />
+        <span>Activa</span>
+      </label>
+      <button class="primary-button" type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : editandoId() === null ? 'Crear mesa' : 'Guardar cambios' }}
+      </button>
+    </form>
+  </section>
+
+  @if (qrSeleccionado(); as mesaQr) {
+    <section class="qr-preview-panel" aria-labelledby="qr-preview-title">
+      <div class="qr-print-card">
+        <p class="eyebrow">Restaurante ITQ</p>
+        <h2 id="qr-preview-title">Mesa {{ mesaQr.numero }}</h2>
+        @if (qrUrlImagen(); as imagenQr) {
+          <img
+            [src]="imagenQr"
+            [alt]="'Código QR para realizar pedidos en la mesa ' + mesaQr.numero"
+          />
+        }
+        @if (qrInfo(); as info) {
+          <p>Escanea para consultar el menú y pedir desde esta mesa.</p>
+          <code>{{ info.url }}</code>
+        }
+      </div>
+      <div class="qr-actions">
+        <button class="primary-button" type="button" (click)="imprimirQr()">Imprimir QR</button>
+        <button class="secondary-button" type="button" (click)="cerrarQr()">
+          Cerrar vista previa
+        </button>
+      </div>
+    </section>
+  }
+
+  <section class="mesa-list-panel" aria-labelledby="mesas-title">
+    <header class="list-heading">
+      <div>
+        <p class="eyebrow">Inventario</p>
+        <h2 id="mesas-title">Mesas registradas</h2>
+      </div>
+      <label class="search-field">
+        <span>Buscar por número</span>
+        <input type="search" [value]="busqueda()" (input)="buscarPorNumero($event)" />
+      </label>
+    </header>
+
+    @if (cargando()) {
+      <p class="table-message" role="status">Cargando mesas…</p>
+    } @else if (errorCarga()) {
+      <div class="table-message">
+        <p>No se pudieron cargar las mesas.</p>
+        <button class="secondary-button" type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (mesas().length === 0) {
+      <p class="table-message">No hay mesas registradas.</p>
+    } @else if (filtradas().length === 0) {
+      <p class="table-message">No hay mesas que coincidan con la búsqueda.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Mesa</th>
+              <th scope="col">Capacidad</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (mesa of filtradas(); track mesa.id) {
+              <tr>
+                <td>
+                  <strong>Mesa {{ mesa.numero }}</strong>
+                </td>
+                <td>{{ mesa.capacidad }} personas</td>
+                <td>
+                  <span [class]="mesa.activa ? 'status active' : 'status inactive'">
+                    {{ mesa.activa ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      [disabled]="cargandoQrId() !== null"
+                      (click)="verQr(mesa)"
+                    >
+                      {{ cargandoQrId() === mesa.id ? 'Cargando QR…' : 'Ver / imprimir QR' }}
+                    </button>
+                    <button type="button" (click)="editar(mesa)">Editar</button>
+                    <button
+                      type="button"
+                      [disabled]="procesandoId() !== null"
+                      (click)="cambiarEstado(mesa)"
+                    >
+                      {{ mesa.activa ? 'Desactivar' : 'Activar' }}
+                    </button>
+                    @if (confirmarEliminarId() === mesa.id) {
+                      <span>¿Eliminar mesa {{ mesa.numero }}?</span>
+                      <button
+                        class="danger-button"
+                        type="button"
+                        [disabled]="procesandoId() !== null"
+                        (click)="eliminar(mesa)"
+                      >
+                        Confirmar
+                      </button>
+                      <button type="button" (click)="confirmarEliminarId.set(null)">
+                        Cancelar
+                      </button>
+                    } @else {
+                      <button
+                        class="danger-button"
+                        type="button"
+                        (click)="confirmarEliminarId.set(mesa.id)"
+                      >
+                        Eliminar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

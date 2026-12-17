@@ -11,6 +11,7 @@ import { Auth } from '../services/auth';
 import { Carrito } from '../services/carrito';
 import { mensajeDeError } from '../services/http-error';
 import { MenuApi } from '../services/menu-api';
+import { MesasApi } from '../services/mesas-api';
 import { TarjetaPlato } from './tarjeta-plato';
 
 @Component({
@@ -22,14 +23,24 @@ import { TarjetaPlato } from './tarjeta-plato';
 export class CartaP {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(MenuApi);
+  private readonly mesasApi = inject(MesasApi);
   private readonly auth = inject(Auth);
   private readonly destroyRef = inject(DestroyRef);
   readonly carrito = inject(Carrito);
 
   constructor() {
-    const mesa = Number(this.route.snapshot.queryParamMap.get('mesa'));
-    if (Number.isInteger(mesa) && mesa > 0) {
-      this.carrito.ponerMesa(mesa);
+    const tokenQr = this.route.snapshot.queryParamMap.get('qrToken');
+    if (tokenQr !== null) {
+      if (tokenQr.trim()) {
+        this.validarMesaQr(tokenQr);
+      } else {
+        this.errorMesaQr.set('El código QR no contiene un token de mesa válido.');
+      }
+    } else {
+      const mesa = Number(this.route.snapshot.queryParamMap.get('mesa'));
+      if (Number.isInteger(mesa) && mesa > 0) {
+        this.carrito.ponerMesa(mesa);
+      }
     }
 
     this.cargarPlatos();
@@ -42,6 +53,9 @@ export class CartaP {
   readonly cargandoCategorias = signal(true);
   readonly errorPlatos = signal('');
   readonly errorCategorias = signal('');
+  readonly tokenQr = signal('');
+  readonly errorMesaQr = signal('');
+  readonly cargandoMesaQr = signal(false);
   readonly busqueda = signal('');
   readonly categoria = signal('');
   readonly filtrados = computed(() => {
@@ -55,7 +69,11 @@ export class CartaP {
     );
   });
   readonly rutaConfirmacion = computed(() =>
-    this.auth.tieneRol(['Administrador', 'Mesero', 'Cocina']) ? '/pedido' : '/confirmar-pedido',
+    this.carrito.mesaQr()
+      ? '/pedido-qr'
+      : this.auth.tieneRol(['Administrador', 'Mesero', 'Cocina'])
+        ? '/pedido'
+        : '/confirmar-pedido',
   );
 
   cargarPlatos(): void {
@@ -87,6 +105,31 @@ export class CartaP {
         next: (categorias) => this.categorias.set(categorias),
         error: (error: HttpErrorResponse) =>
           this.errorCategorias.set(mensajeDeError(error, 'cargar las categorías')),
+      });
+  }
+
+  validarMesaQr(tokenQr = this.tokenQr()): void {
+    if (!tokenQr.trim()) {
+      this.errorMesaQr.set('El código QR no contiene un token de mesa válido.');
+      return;
+    }
+
+    this.tokenQr.set(tokenQr);
+    this.errorMesaQr.set('');
+    this.cargandoMesaQr.set(true);
+    this.carrito.limpiarMesaQr();
+    this.mesasApi
+      .consultarQr(tokenQr)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.cargandoMesaQr.set(false)),
+      )
+      .subscribe({
+        next: (mesa) => this.carrito.ponerMesaQr(tokenQr, mesa),
+        error: (error: HttpErrorResponse) => {
+          this.carrito.limpiarMesaQr();
+          this.errorMesaQr.set(mensajeDeError(error, 'validar la mesa del código QR'));
+        },
       });
   }
 }

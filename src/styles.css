@@ -154,6 +154,18 @@ textarea:focus-visible {
   margin: 0 0 0.7rem;
 }
 
+.qr-order-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #e8ede5;
+  color: var(--color-petroleo);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
 .pedido-page .sr-only {
   position: absolute;
   width: 1px;
@@ -169,5 +181,31 @@ textarea:focus-visible {
   .pedido-page select,
   .pedido-page button {
     min-height: 44px;
+  }
+}
+
+@media print {
+  body.imprimir-qr * {
+    visibility: hidden !important;
+  }
+
+  body.imprimir-qr .qr-print-card,
+  body.imprimir-qr .qr-print-card * {
+    visibility: visible !important;
+  }
+
+  body.imprimir-qr .qr-print-card {
+    position: fixed !important;
+    inset: 0 !important;
+    display: grid !important;
+    align-content: center !important;
+    justify-items: center !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+
+  body.imprimir-qr .qr-print-card img {
+    width: 75mm !important;
+    height: 75mm !important;
   }
 }

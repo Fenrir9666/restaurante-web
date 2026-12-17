@@ -34,6 +34,9 @@ export class App {
   }
 
   protected get rutaCarrito(): string {
+    if (this.carrito.mesaQr()) {
+      return '/pedido-qr';
+    }
     return this.esPersonal ? '/pedido' : '/confirmar-pedido';
   }
 

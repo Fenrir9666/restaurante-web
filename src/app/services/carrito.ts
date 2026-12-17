@@ -1,13 +1,16 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { ItemCarrito } from '../models/carrito';
+import { MesaQrContext, MesaQrPublica } from '../models/mesa';
 import { Plato } from '../models/plato';
 
 @Injectable({ providedIn: 'root' })
 export class Carrito {
   private readonly claveGuest = 'carrito_guest';
+  private readonly claveMesaQr = 'mesa_qr';
   private usuarioActivo: number | null = null;
   readonly items = signal<ItemCarrito[]>(this.leerGuestStorage());
   readonly mesa = signal<number | null>(this.leerMesa());
+  readonly mesaQr = signal<MesaQrContext | null>(this.leerMesaQr());
 
   // Se recalculan solos cuando cambia items.
   readonly cantidad = computed(() => this.items().reduce((suma, i) => suma + i.cantidad, 0));
@@ -56,6 +59,7 @@ export class Carrito {
       this.usuarioActivo = null;
       this.items.set([]);
       this.mesa.set(null);
+      this.mesaQr.set(null);
       return;
     }
 
@@ -66,8 +70,10 @@ export class Carrito {
     localStorage.removeItem(this.claveGuest);
     localStorage.removeItem('carrito');
     localStorage.removeItem('mesa');
+    localStorage.removeItem(this.claveMesaQr);
     this.items.set([]);
     this.mesa.set(null);
+    this.mesaQr.set(null);
   }
 
   agregar(plato: Plato, cantidad = 1): void {
@@ -104,15 +110,36 @@ export class Carrito {
 
   ponerMesa(numero: number): void {
     this.mesa.set(numero);
+    this.mesaQr.set(null);
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('mesa', String(numero));
+      localStorage.removeItem(this.claveMesaQr);
     }
   }
 
   limpiarMesa(): void {
     this.mesa.set(null);
+    this.mesaQr.set(null);
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('mesa');
+      localStorage.removeItem(this.claveMesaQr);
+    }
+  }
+
+  ponerMesaQr(tokenQr: string, mesa: MesaQrPublica): void {
+    const contexto: MesaQrContext = { ...mesa, tokenQr };
+    this.mesa.set(null);
+    this.mesaQr.set(contexto);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('mesa');
+      localStorage.setItem(this.claveMesaQr, JSON.stringify(contexto));
+    }
+  }
+
+  limpiarMesaQr(): void {
+    this.mesaQr.set(null);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(this.claveMesaQr);
     }
   }
 
@@ -167,9 +194,7 @@ export class Carrito {
         const existente = combinados.get(item.plato.id);
         combinados.set(
           item.plato.id,
-          existente
-            ? { ...existente, cantidad: existente.cantidad + item.cantidad }
-            : { ...item },
+          existente ? { ...existente, cantidad: existente.cantidad + item.cantidad } : { ...item },
         );
       }
     }
@@ -187,6 +212,43 @@ export class Carrito {
     } catch {
       return null;
     }
+  }
+
+  private leerMesaQr(): MesaQrContext | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    try {
+      const almacenado: unknown = JSON.parse(localStorage.getItem(this.claveMesaQr) ?? 'null');
+      return this.esMesaQrContext(almacenado) ? almacenado : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private esMesaQrContext(valor: unknown): valor is MesaQrContext {
+    if (typeof valor !== 'object' || valor === null) {
+      return false;
+    }
+
+    return (
+      'tokenQr' in valor &&
+      typeof valor.tokenQr === 'string' &&
+      valor.tokenQr.length > 0 &&
+      'mesaId' in valor &&
+      Number.isSafeInteger(valor.mesaId) &&
+      typeof valor.mesaId === 'number' &&
+      valor.mesaId > 0 &&
+      'numeroMesa' in valor &&
+      Number.isSafeInteger(valor.numeroMesa) &&
+      typeof valor.numeroMesa === 'number' &&
+      valor.numeroMesa > 0 &&
+      'capacidad' in valor &&
+      Number.isSafeInteger(valor.capacidad) &&
+      typeof valor.capacidad === 'number' &&
+      valor.capacidad > 0
+    );
   }
 
   private esItemCarrito(valor: unknown): valor is ItemCarrito {

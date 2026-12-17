@@ -38,6 +38,11 @@ export interface CrearPedidoCliente {
   items: ItemPedidoCrear[];
 }
 
+export interface CrearPedidoQr {
+  items: ItemPedidoCrear[];
+  notas?: string | null;
+}
+
 export interface CambiarEstadoPedidoDto {
   estado: EstadoPedido;
 }
@@ -55,6 +60,8 @@ export interface PedidoRespuesta {
   id: number;
   mesaId: number | null;
   mesaNumero: number | null;
+  numeroMesa?: number | null;
+  esPedidoQr?: boolean;
   usuarioId: number | null;
   tipoPedido: TipoPedidoRespuesta | null;
   clienteNombre: string | null;
@@ -68,10 +75,13 @@ export interface PedidoRespuesta {
 }
 
 export function modalidadPedido(
-  pedido: Pick<PedidoRespuesta, 'mesaNumero' | 'tipoPedido'>,
+  pedido: Pick<PedidoRespuesta, 'mesaNumero' | 'tipoPedido'> & {
+    numeroMesa?: number | null;
+  },
 ): string {
-  if (pedido.mesaNumero !== null) {
-    return `Mesa ${pedido.mesaNumero}`;
+  const numeroMesa = pedido.mesaNumero ?? pedido.numeroMesa ?? null;
+  if (numeroMesa !== null) {
+    return `Mesa ${numeroMesa}`;
   }
   if (pedido.tipoPedido === 'Domicilio') {
     return 'Domicilio';

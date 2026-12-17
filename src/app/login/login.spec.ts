@@ -18,7 +18,7 @@ describe('Login', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: '', component: RouteStub },
-          { path: 'panel', component: RouteStub },
+          { path: 'admin/platos', component: RouteStub },
           { path: 'mesero', component: RouteStub },
           { path: 'cocina', component: RouteStub },
           { path: 'mis-pedidos', component: RouteStub },
@@ -43,9 +43,7 @@ describe('Login', () => {
 
     component.iniciarSesion();
 
-    const request = TestBed.inject(HttpTestingController).expectOne(
-      '/api/auth/login',
-    );
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       correo: 'admin@example.com',
@@ -57,7 +55,7 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(localStorage.getItem('token')).toBe(token);
-    expect(TestBed.inject(Router).url).toBe('/panel');
+    expect(TestBed.inject(Router).url).toBe('/admin/platos');
   });
 
   it('routes each staff role to its own landing screen', async () => {
@@ -76,9 +74,7 @@ describe('Login', () => {
       fixture.componentInstance.iniciarSesion();
 
       const token = `header.${btoa(JSON.stringify({ role: caso.rol }))}.signature`;
-      TestBed.inject(HttpTestingController)
-        .expectOne('/api/auth/login')
-        .flush({ token });
+      TestBed.inject(HttpTestingController).expectOne('/api/auth/login').flush({ token });
       await fixture.whenStable();
 
       expect(TestBed.inject(Router).url).toBe(caso.ruta);
@@ -133,7 +129,7 @@ describe('Login', () => {
       });
     await fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/panel');
+    expect(TestBed.inject(Router).url).toBe('/admin/platos');
   });
 
   it('routes client accounts to their order history', async () => {

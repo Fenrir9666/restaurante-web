@@ -1,12 +1,27 @@
 <main class="menu-page">
   <header class="menu-heading">
-    @if (carrito.mesa()) {
+    @if (carrito.mesaQr(); as mesaQr) {
+      <p class="mesa-indicator" role="status">
+        Mesa {{ mesaQr.numeroMesa }} · Pedido mediante código QR
+      </p>
+    } @else if (carrito.mesa()) {
       <p class="mesa-indicator">Mesa {{ carrito.mesa() }}</p>
     }
     <p class="eyebrow">Cocina de temporada</p>
     <h1>La carta</h1>
     <p>Platos preparados para disfrutar y compartir en la mesa.</p>
   </header>
+
+  @if (cargandoMesaQr()) {
+    <p class="menu-state" role="status">Validando la mesa del código QR…</p>
+  } @else if (errorMesaQr()) {
+    <div class="menu-state menu-error" role="alert">
+      <p>{{ errorMesaQr() }}</p>
+      @if (tokenQr()) {
+        <button type="button" (click)="validarMesaQr()">Reintentar validación</button>
+      }
+    </div>
+  }
 
   <section class="menu-filters" aria-label="Buscar y filtrar platos">
     <label>
@@ -80,7 +95,9 @@
         @for (item of carrito.items(); track item.plato.id) {
           <li>
             <span>{{ item.cantidad }} × {{ item.plato.nombre }}</span>
-            <span>{{ item.plato.precio * item.cantidad | currency: 'USD':'symbol':'1.2-2' }}</span>
+            <span>{{
+              item.plato.precio * item.cantidad | currency: 'USD' : 'symbol' : '1.2-2'
+            }}</span>
           </li>
         }
       </ul>
@@ -88,7 +105,7 @@
 
     <p class="order-total">
       <span>Total</span>
-      <strong>{{ carrito.total() | currency: 'USD':'symbol':'1.2-2' }}</strong>
+      <strong>{{ carrito.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
     </p>
   </aside>
 </main>

@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PedidoRespuesta, TipoPedido } from '../../models/pedido';
 import { Auth } from '../../services/auth';
@@ -20,8 +20,12 @@ export class CheckoutCliente {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(Auth);
   private readonly pedidoApi = inject(PedidoApi);
+  private readonly route = inject(ActivatedRoute);
 
   readonly carrito = inject(Carrito);
+  readonly esPedidoQr = computed(
+    () => this.route.snapshot.routeConfig?.path === 'pedido-qr' || this.carrito.mesaQr() !== null,
+  );
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly pedidoConfirmado = signal<PedidoRespuesta | null>(null);
@@ -71,7 +75,12 @@ export class CheckoutCliente {
     const datos = this.form.getRawValue();
     const mesaId = this.carrito.mesa();
 
-    if (mesaId === null) {
+    if (this.esPedidoQr() && !this.carrito.mesaQr()) {
+      this.error.set('No hay una mesa QR validada. Escanea nuevamente el código de tu mesa.');
+      return;
+    }
+
+    if (!this.esPedidoQr() && mesaId === null) {
       if (this.form.invalid) {
         this.form.markAllAsTouched();
         this.error.set('Revisa el teléfono de contacto y los campos marcados.');
@@ -84,7 +93,7 @@ export class CheckoutCliente {
         this.error.set('Ingresa la dirección donde se entregará tu pedido.');
         return;
       }
-    } else if (this.form.controls.notas.invalid) {
+    } else if (!this.esPedidoQr() && this.form.controls.notas.invalid) {
       this.form.controls.notas.markAsTouched();
       this.error.set('Revisa las notas del pedido.');
       return;
@@ -96,34 +105,42 @@ export class CheckoutCliente {
       platoId: item.plato.id,
       cantidad: item.cantidad,
     }));
-    const pedido =
-      mesaId !== null
-        ? {
-            tipoPedido: 'Local' as const,
-            mesaId,
-            notas: datos.notas.trim() || null,
+    const mesaQr = this.carrito.mesaQr();
+    const solicitud =
+      this.esPedidoQr() && mesaQr
+        ? this.pedidoApi.crearQr(mesaQr.tokenQr, {
             items,
-          }
-        : {
-            tipoPedido: datos.tipoPedido,
-            telefonoContacto: datos.telefonoContacto.trim(),
-            direccionEntrega:
-              datos.tipoPedido === 'Domicilio' ? datos.direccionEntrega.trim() : null,
             notas: datos.notas.trim() || null,
-            items,
-          };
+          })
+        : this.pedidoApi.crearCliente(
+            mesaId !== null
+              ? {
+                  tipoPedido: 'Local',
+                  mesaId,
+                  notas: datos.notas.trim() || null,
+                  items,
+                }
+              : {
+                  tipoPedido: datos.tipoPedido,
+                  telefonoContacto: datos.telefonoContacto.trim(),
+                  direccionEntrega:
+                    datos.tipoPedido === 'Domicilio' ? datos.direccionEntrega.trim() : null,
+                  notas: datos.notas.trim() || null,
+                  items,
+                },
+          );
 
-    this.pedidoApi
-      .crearCliente(pedido)
-      .pipe(finalize(() => this.guardando.set(false)))
-      .subscribe({
-        next: (respuesta) => {
-          this.carrito.vaciar();
-          this.pedidoConfirmado.set(respuesta);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.error.set(mensajeDeError(error, 'confirmar el pedido'));
-        },
-      });
+    solicitud.pipe(finalize(() => this.guardando.set(false))).subscribe({
+      next: (respuesta) => {
+        this.carrito.vaciar();
+        if (this.esPedidoQr()) {
+          this.carrito.limpiarMesaQr();
+        }
+        this.pedidoConfirmado.set(respuesta);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(mensajeDeError(error, 'confirmar el pedido'));
+      },
+    });
   }
 }

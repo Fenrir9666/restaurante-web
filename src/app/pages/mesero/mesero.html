@@ -32,6 +32,9 @@
                 <strong>
                   {{ modalidad(pedido) }}
                 </strong>
+                @if (pedido.esPedidoQr) {
+                  <span class="qr-order-badge">Pedido por QR</span>
+                }
               </div>
               @if (pedido.mesaNumero === null) {
                 <div class="order-meta">

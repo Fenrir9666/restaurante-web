@@ -15,6 +15,12 @@
       <h2 id="confirmation-title">¡Gracias por tu pedido!</h2>
       <p class="confirmation-number">Pedido #{{ pedido.id }}</p>
       <dl>
+        @if (pedido.esPedidoQr) {
+          <div>
+            <dt>Mesa</dt>
+            <dd>{{ pedido.numeroMesa ?? pedido.mesaNumero }}</dd>
+          </div>
+        }
         <div>
           <dt>Estado</dt>
           <dd>{{ pedido.estado }}</dd>
@@ -25,154 +31,174 @@
         </div>
       </dl>
       <div class="confirmation-actions">
-        <a class="primary-button" routerLink="/mis-pedidos">Ver mis pedidos</a>
-        <a class="text-link" routerLink="/carta">Volver a la carta</a>
+        @if (pedido.esPedidoQr) {
+          <a class="primary-button" routerLink="/menu">Volver al menú</a>
+        } @else {
+          <a class="primary-button" routerLink="/mis-pedidos">Ver mis pedidos</a>
+          <a class="text-link" routerLink="/carta">Volver a la carta</a>
+        }
       </div>
     </section>
   } @else {
-  <div class="checkout-grid">
-    <section class="checkout-panel" aria-labelledby="cart-title">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Resumen</p>
-          <h2 id="cart-title">Tus platos ({{ carrito.cantidad() }})</h2>
-        </div>
-        <a class="text-link" routerLink="/carta">Volver a la carta</a>
-      </div>
-
-      @if (carrito.items().length === 0) {
-        <p class="empty-message">
-          Tu carrito está vacío. <a routerLink="/carta">Explora la carta</a>.
-        </p>
-      } @else {
-        <div class="checkout-items">
-          @for (item of carrito.items(); track item.plato.id) {
-            <article class="checkout-item">
-              <div class="item-info">
-                <h3>{{ item.plato.nombre }}</h3>
-                <p>{{ item.plato.precio | currency: 'USD' : 'symbol' : '1.2-2' }} por plato</p>
-              </div>
-              <div class="item-controls" [attr.aria-label]="'Cantidad de ' + item.plato.nombre">
-                <button
-                  type="button"
-                  [attr.aria-label]="'Quitar una unidad de ' + item.plato.nombre"
-                  (click)="cambiarCantidad(item.plato.id, -1)"
-                >
-                  −
-                </button>
-                <span>{{ item.cantidad }}</span>
-                <button
-                  type="button"
-                  [attr.aria-label]="'Agregar una unidad de ' + item.plato.nombre"
-                  (click)="cambiarCantidad(item.plato.id, 1)"
-                >
-                  +
-                </button>
-                <button type="button" class="remove-item" (click)="carrito.quitar(item.plato.id)">
-                  Quitar
-                </button>
-              </div>
-              <strong class="item-subtotal">
-                {{ item.plato.precio * item.cantidad | currency: 'USD' : 'symbol' : '1.2-2' }}
-              </strong>
-            </article>
-          }
-        </div>
-      }
-
-      <p class="checkout-total">
-        <span>Total</span>
-        <strong>{{ carrito.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
-      </p>
-    </section>
-
-    <section class="checkout-panel" aria-labelledby="delivery-title">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Entrega</p>
-          <h2 id="delivery-title">¿Cómo lo recibirás?</h2>
-        </div>
-      </div>
-
-      <form [formGroup]="form" (ngSubmit)="confirmarPedido()" novalidate>
-        @if (carrito.mesa() !== null) {
-          <div class="table-order" role="status">
-            <p>Se enviará a la Mesa {{ carrito.mesa() }}</p>
-            <div class="mesa-actions">
-              <label for="mesa-nueva">Cambiar mesa</label>
-              <input id="mesa-nueva" type="number" min="1" [formControl]="mesaNueva" />
-              <button type="button" class="primary-button" (click)="cambiarMesa()">
-                Actualizar mesa
-              </button>
-              @if (mesaNueva.touched && mesaNueva.invalid) {
-                <small class="field-error">Ingresa un número de mesa válido.</small>
-              }
-              <button type="button" class="text-link" (click)="pedirADomicilio()">
-                Quitar mesa y pedir a domicilio
-              </button>
-            </div>
+    <div class="checkout-grid">
+      <section class="checkout-panel" aria-labelledby="cart-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Resumen</p>
+            <h2 id="cart-title">Tus platos ({{ carrito.cantidad() }})</h2>
           </div>
+          <a class="text-link" routerLink="/carta">Volver a la carta</a>
+        </div>
+
+        @if (carrito.items().length === 0) {
+          <p class="empty-message">
+            Tu carrito está vacío. <a routerLink="/carta">Explora la carta</a>.
+          </p>
         } @else {
-          <div class="form-field">
-            <label for="tipo-pedido">Modalidad</label>
-            <select id="tipo-pedido" formControlName="tipoPedido">
-              <option value="Domicilio">A domicilio</option>
-              <option value="ParaLlevar">Para llevar</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="telefono-contacto">Teléfono de contacto</label>
-            <input
-              id="telefono-contacto"
-              type="tel"
-              autocomplete="tel"
-              formControlName="telefonoContacto"
-            />
-            @if (form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid) {
-              <small class="field-error">Ingresa un teléfono válido.</small>
+          <div class="checkout-items">
+            @for (item of carrito.items(); track item.plato.id) {
+              <article class="checkout-item">
+                <div class="item-info">
+                  <h3>{{ item.plato.nombre }}</h3>
+                  <p>{{ item.plato.precio | currency: 'USD' : 'symbol' : '1.2-2' }} por plato</p>
+                </div>
+                <div class="item-controls" [attr.aria-label]="'Cantidad de ' + item.plato.nombre">
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Quitar una unidad de ' + item.plato.nombre"
+                    (click)="cambiarCantidad(item.plato.id, -1)"
+                  >
+                    −
+                  </button>
+                  <span>{{ item.cantidad }}</span>
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Agregar una unidad de ' + item.plato.nombre"
+                    (click)="cambiarCantidad(item.plato.id, 1)"
+                  >
+                    +
+                  </button>
+                  <button type="button" class="remove-item" (click)="carrito.quitar(item.plato.id)">
+                    Quitar
+                  </button>
+                </div>
+                <strong class="item-subtotal">
+                  {{ item.plato.precio * item.cantidad | currency: 'USD' : 'symbol' : '1.2-2' }}
+                </strong>
+              </article>
             }
           </div>
-
-          @if (form.controls.tipoPedido.value === 'Domicilio') {
-            <div class="form-field">
-              <label for="direccion-entrega">Dirección de entrega</label>
-              <textarea
-                id="direccion-entrega"
-                autocomplete="street-address"
-                formControlName="direccionEntrega"
-                rows="3"
-                required
-              ></textarea>
-              @if (
-                form.controls.direccionEntrega.touched &&
-                !form.controls.direccionEntrega.value.trim()
-              ) {
-                <small class="field-error">La dirección es necesaria para la entrega.</small>
-              }
-            </div>
-          }
         }
 
-        <div class="form-field">
-          <label for="notas">Notas <span>(opcional)</span></label>
-          <textarea
-            id="notas"
-            formControlName="notas"
-            rows="3"
-            placeholder="Ej. Timbre dañado, llamar al llegar"
-          ></textarea>
+        <p class="checkout-total">
+          <span>Total</span>
+          <strong>{{ carrito.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+        </p>
+      </section>
+
+      <section class="checkout-panel" aria-labelledby="delivery-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Entrega</p>
+            <h2 id="delivery-title">
+              {{ esPedidoQr() ? 'Mesa seleccionada' : '¿Cómo lo recibirás?' }}
+            </h2>
+          </div>
         </div>
 
-        <button
-          class="primary-button"
-          type="submit"
-          [disabled]="guardando() || carrito.items().length === 0"
-        >
-          {{ guardando() ? 'Confirmando…' : 'Confirmar pedido' }}
-        </button>
-      </form>
-    </section>
-  </div>
+        <form [formGroup]="form" (ngSubmit)="confirmarPedido()" novalidate>
+          @if (esPedidoQr()) {
+            @if (carrito.mesaQr(); as mesaQr) {
+              <div class="table-order" role="status">
+                <p>Pedido para la Mesa {{ mesaQr.numeroMesa }} mediante código QR.</p>
+              </div>
+            } @else {
+              <p class="form-error" role="alert">
+                No hay una mesa QR validada. Vuelve a escanear el código QR de tu mesa.
+              </p>
+            }
+          } @else if (carrito.mesa() !== null) {
+            <div class="table-order" role="status">
+              <p>Se enviará a la Mesa {{ carrito.mesa() }}</p>
+              <div class="mesa-actions">
+                <label for="mesa-nueva">Cambiar mesa</label>
+                <input id="mesa-nueva" type="number" min="1" [formControl]="mesaNueva" />
+                <button type="button" class="primary-button" (click)="cambiarMesa()">
+                  Actualizar mesa
+                </button>
+                @if (mesaNueva.touched && mesaNueva.invalid) {
+                  <small class="field-error">Ingresa un número de mesa válido.</small>
+                }
+                <button type="button" class="text-link" (click)="pedirADomicilio()">
+                  Quitar mesa y pedir a domicilio
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="form-field">
+              <label for="tipo-pedido">Modalidad</label>
+              <select id="tipo-pedido" formControlName="tipoPedido">
+                <option value="Domicilio">A domicilio</option>
+                <option value="ParaLlevar">Para llevar</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="telefono-contacto">Teléfono de contacto</label>
+              <input
+                id="telefono-contacto"
+                type="tel"
+                autocomplete="tel"
+                formControlName="telefonoContacto"
+              />
+              @if (
+                form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid
+              ) {
+                <small class="field-error">Ingresa un teléfono válido.</small>
+              }
+            </div>
+
+            @if (form.controls.tipoPedido.value === 'Domicilio') {
+              <div class="form-field">
+                <label for="direccion-entrega">Dirección de entrega</label>
+                <textarea
+                  id="direccion-entrega"
+                  autocomplete="street-address"
+                  formControlName="direccionEntrega"
+                  rows="3"
+                  required
+                ></textarea>
+                @if (
+                  form.controls.direccionEntrega.touched &&
+                  !form.controls.direccionEntrega.value.trim()
+                ) {
+                  <small class="field-error">La dirección es necesaria para la entrega.</small>
+                }
+              </div>
+            }
+          }
+
+          <div class="form-field">
+            <label for="notas">Notas <span>(opcional)</span></label>
+            <textarea
+              id="notas"
+              formControlName="notas"
+              rows="3"
+              placeholder="Ej. Timbre dañado, llamar al llegar"
+            ></textarea>
+          </div>
+
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="
+              guardando() || carrito.items().length === 0 || (esPedidoQr() && !carrito.mesaQr())
+            "
+          >
+            {{ guardando() ? 'Confirmando…' : 'Confirmar pedido' }}
+          </button>
+        </form>
+      </section>
+    </div>
   }
 </main>
