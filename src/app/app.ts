@@ -16,6 +16,7 @@ export class App {
   readonly auth = inject(Auth);
   readonly carrito = inject(Carrito);
   readonly menuAbierto = signal(false);
+  readonly panelOperativoAbierto = signal(false);
 
   protected get esAdministrador(): boolean {
     return this.auth.hasRole('Administrador');
@@ -46,10 +47,18 @@ export class App {
 
   protected cerrarMenu(): void {
     this.menuAbierto.set(false);
+    this.panelOperativoAbierto.set(false);
   }
 
   protected toggleMenu(): void {
     this.menuAbierto.update((abierto) => !abierto);
+    if (!this.menuAbierto()) {
+      this.panelOperativoAbierto.set(false);
+    }
+  }
+
+  protected togglePanelOperativo(): void {
+    this.panelOperativoAbierto.update((abierto) => !abierto);
   }
 
   protected salir(): void {

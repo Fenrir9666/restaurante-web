@@ -42,8 +42,13 @@
 
 .brand img {
   width: auto;
-  height: 48px;
+  height: 58px;
   object-fit: contain;
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 18%));
+}
+
+.brand {
+  min-width: 220px;
 }
 
 .site-nav {
@@ -59,6 +64,91 @@
   display: flex;
   align-items: center;
   gap: clamp(0.55rem, 1.2vw, 1rem);
+}
+
+.operational-menu {
+  position: relative;
+}
+
+.operational-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgb(214 166 46 / 38%);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 5%);
+  color: rgb(255 255 255 / 88%);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.operational-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: transform 160ms ease;
+}
+
+.operational-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.operational-panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  display: none;
+  width: 280px;
+  padding: 0.75rem;
+  border: 1px solid rgb(214 166 46 / 42%);
+  border-radius: 4px;
+  background: #fffdf7;
+  box-shadow: 0 18px 45px rgb(8 30 28 / 28%);
+}
+
+.operational-panel.is-open {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.operational-panel p {
+  margin: 0.45rem 0.55rem 0.25rem;
+  color: #7a6942;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.operational-panel a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border-radius: 3px;
+  color: var(--color-petroleo);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.operational-panel a:hover,
+.operational-panel a:focus-visible {
+  background: #edf0e7;
+  color: var(--color-petroleo);
+}
+
+.operational-divider {
+  height: 1px;
+  margin: 0.35rem 0.55rem;
+  background: var(--color-linea);
 }
 
 .site-nav a,
@@ -217,6 +307,14 @@
     width: 100%;
   }
 
+  .brand {
+    min-width: 0;
+  }
+
+  .brand img {
+    height: 52px;
+  }
+
   .mobile-cart-link {
     display: inline-flex;
     margin-left: auto;
@@ -260,5 +358,21 @@
 
   .account-name {
     max-width: none;
+  }
+
+  .operational-menu {
+    width: 100%;
+  }
+
+  .operational-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .operational-panel {
+    position: static;
+    width: 100%;
+    margin-top: 0.35rem;
+    background: rgb(255 255 255 / 96%);
   }
 }

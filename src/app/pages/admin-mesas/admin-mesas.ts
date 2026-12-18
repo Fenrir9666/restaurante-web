@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize } from 'rxjs';
 import { Mesa, MesaQrInfo } from '../../models/mesa';
 import { mensajeDeError } from '../../services/http-error';
 import { MesasApi } from '../../services/mesas-api';
@@ -176,20 +176,17 @@ export class AdminMesas implements OnDestroy {
     this.error.set('');
     this.exito.set('');
     this.cargandoQrId.set(mesa.id);
-    forkJoin({
-      info: this.api.obtenerInfoQr(mesa.id),
-      png: this.api.obtenerQr(mesa.id),
-    })
+    this.api
+      .obtenerQr(mesa.id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.cargandoQrId.set(null)),
       )
       .subscribe({
-        next: ({ info, png }) => {
+        next: (png) => {
           this.liberarQrImagen();
           this.qrImageUrl = URL.createObjectURL(png);
           this.qrUrlImagen.set(this.qrImageUrl);
-          this.qrInfo.set(info);
           this.qrSeleccionado.set(mesa);
         },
         error: (error: HttpErrorResponse) =>

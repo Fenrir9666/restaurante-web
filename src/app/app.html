@@ -56,20 +56,44 @@
         <a routerLink="/carta" (click)="cerrarMenu()">Carta</a>
         <a routerLink="/informacion" (click)="cerrarMenu()">Información</a>
         @if (esPersonal) {
-          <a routerLink="/pedido" (click)="cerrarMenu()">Pedidos</a>
-        }
-        @if (esAdministrador) {
-          <a routerLink="/admin/platos" (click)="cerrarMenu()">Administrar platos</a>
-          <a routerLink="/admin/mesas" (click)="cerrarMenu()">Mesas y códigos QR</a>
-          <a routerLink="/categorias" (click)="cerrarMenu()">Categorías</a>
-          <a routerLink="/admin/usuarios" (click)="cerrarMenu()">Usuarios</a>
-          <a routerLink="/reporte" (click)="cerrarMenu()">Reporte</a>
-        }
-        @if (tieneRol(['Mesero', 'Administrador'])) {
-          <a routerLink="/mesero" (click)="cerrarMenu()">Mesero</a>
-        }
-        @if (tieneRol(['Cocina', 'Administrador'])) {
-          <a routerLink="/cocina" (click)="cerrarMenu()">Cocina</a>
+          <div class="operational-menu">
+            <button
+              class="operational-toggle"
+              type="button"
+              aria-controls="operational-panel"
+              [attr.aria-expanded]="panelOperativoAbierto()"
+              (click)="togglePanelOperativo()"
+            >
+              Operación
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m3 6 5 5 5-5" />
+              </svg>
+            </button>
+            <div
+              id="operational-panel"
+              class="operational-panel"
+              [class.is-open]="panelOperativoAbierto()"
+              aria-label="Opciones operativas y administrativas"
+            >
+              <p>Área de trabajo</p>
+              <a routerLink="/pedido" (click)="cerrarMenu()">Pedidos</a>
+              @if (esAdministrador) {
+                <span class="operational-divider" aria-hidden="true"></span>
+                <p>Administración</p>
+                <a routerLink="/admin/platos" (click)="cerrarMenu()">Administrar platos</a>
+                <a routerLink="/admin/mesas" (click)="cerrarMenu()">Mesas y códigos QR</a>
+                <a routerLink="/categorias" (click)="cerrarMenu()">Categorías</a>
+                <a routerLink="/admin/usuarios" (click)="cerrarMenu()">Usuarios</a>
+                <a routerLink="/reporte" (click)="cerrarMenu()">Reporte</a>
+              }
+              @if (tieneRol(['Mesero', 'Administrador'])) {
+                <a routerLink="/mesero" (click)="cerrarMenu()">Mesero</a>
+              }
+              @if (tieneRol(['Cocina', 'Administrador'])) {
+                <a routerLink="/cocina" (click)="cerrarMenu()">Cocina</a>
+              }
+            </div>
+          </div>
         }
       </div>
 
