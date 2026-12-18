@@ -41,21 +41,32 @@ export class PlatoDetalle {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
-      this.solicitudPlato?.unsubscribe();
-      this.solicitudGaleria?.unsubscribe();
-      this.cargando.set(false);
-      this.error.set('');
       this.id = this.leerId(parametros.get('id'));
-      this.plato.set(null);
-      this.platosCategoria.set([]);
       this.agregado.set(false);
       this.cantidad.setValue(1);
 
       if (this.id === null) {
+        this.solicitudPlato?.unsubscribe();
+        this.solicitudGaleria?.unsubscribe();
+        this.cargando.set(false);
+        this.plato.set(null);
+        this.platosCategoria.set([]);
         this.error.set('El identificador del plato no es válido.');
         return;
       }
 
+      const cargado = this.platosCategoria().find((item) => item.id === this.id);
+      if (cargado) {
+        this.solicitudPlato?.unsubscribe();
+        this.solicitudGaleria?.unsubscribe();
+        this.cargando.set(false);
+        this.error.set('');
+        this.plato.set(cargado);
+        return;
+      }
+
+      this.plato.set(null);
+      this.platosCategoria.set([]);
       this.cargar();
     });
   }

@@ -3,7 +3,7 @@
 }
 
 .dish-detail-page {
-  width: min(1080px, calc(100% - 3rem));
+  width: min(1320px, calc(100% - 3rem));
   margin: 0 auto;
   padding: clamp(2rem, 6vw, 4.5rem) 0;
 }
@@ -17,24 +17,24 @@
 
 .dish-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.8fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.5rem, 3vw, 3rem);
   background: var(--color-blanco);
 }
 
 .dish-gallery {
   display: grid;
   min-width: 0;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   align-items: start;
-  gap: 0.85rem;
+  gap: 1.1rem;
 }
 
 .dish-thumbnails {
   display: flex;
-  max-height: 34rem;
+  max-height: 44rem;
   flex-direction: column;
   gap: 0.6rem;
   overflow-x: hidden;
@@ -45,8 +45,8 @@
 
 .dish-thumbnail {
   display: block;
-  width: 58px;
-  flex: 0 0 58px;
+  width: 70px;
+  flex: 0 0 70px;
   overflow: hidden;
   border: 2px solid transparent;
   background: var(--color-piedra);
@@ -208,7 +208,7 @@
 
 @media (max-width: 700px) {
   .dish-detail-page {
-    width: min(100% - 2rem, 1080px);
+    width: min(100% - 2rem, 1320px);
   }
 
   .dish-detail {
