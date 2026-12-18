@@ -12,12 +12,57 @@
     <p class="detail-state" role="status">Cargando el plato…</p>
   } @else if (plato(); as item) {
     <article class="dish-detail">
-      <img
-        class="dish-detail-image"
-        [src]="item.imagenUrl || imagenAlternativa"
-        [alt]="'Imagen de ' + item.nombre + '. ' + item.descripcion"
-        (error)="usarImagenAlternativa($event)"
-      />
+      <section class="dish-gallery" aria-label="Galería de platos de la misma categoría">
+        @if (platosCategoria().length > 0) {
+          <nav class="dish-thumbnails" aria-label="Otros platos de esta categoría">
+            @for (platoGaleria of platosCategoria(); track platoGaleria.id) {
+              <a
+                class="dish-thumbnail"
+                [class.is-active]="platoGaleria.id === item.id"
+                [routerLink]="['/platos', platoGaleria.id]"
+                [queryParams]="queryParams"
+                [attr.aria-current]="platoGaleria.id === item.id ? 'page' : null"
+                [attr.aria-label]="'Ver ' + platoGaleria.nombre"
+              >
+                <img
+                  [src]="platoGaleria.imagenUrl || imagenAlternativa"
+                  [alt]="platoGaleria.nombre"
+                  (error)="usarImagenAlternativa($event)"
+                />
+              </a>
+            }
+          </nav>
+        }
+
+        <div class="dish-primary-photo">
+          <img
+            class="dish-detail-image"
+            [src]="item.imagenUrl || imagenAlternativa"
+            [alt]="'Imagen de ' + item.nombre + '. ' + item.descripcion"
+            (error)="usarImagenAlternativa($event)"
+          />
+          @if (anterior(); as platoAnterior) {
+            <button
+              class="gallery-arrow gallery-previous"
+              type="button"
+              aria-label="Ver plato anterior de la categoría"
+              (click)="navegarA(platoAnterior)"
+            >
+              ‹
+            </button>
+          }
+          @if (siguiente(); as platoSiguiente) {
+            <button
+              class="gallery-arrow gallery-next"
+              type="button"
+              aria-label="Ver plato siguiente de la categoría"
+              (click)="navegarA(platoSiguiente)"
+            >
+              ›
+            </button>
+          }
+        </div>
+      </section>
       <div class="dish-detail-content">
         <p class="eyebrow">{{ item.categoria }}</p>
         <h1>{{ item.nombre }}</h1>
@@ -59,5 +104,8 @@
         }
       </div>
     </article>
+    @if (errorGaleria()) {
+      <p class="gallery-state" role="status">{{ errorGaleria() }}</p>
+    }
   }
 </main>
