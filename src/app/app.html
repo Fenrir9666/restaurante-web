@@ -2,8 +2,12 @@
   <div class="header-inner">
     <div class="header-primary">
       <a class="brand" routerLink="/" (click)="cerrarMenu()">
-        <span class="brand-mark" aria-hidden="true">ITQ</span>
-        <span>Restaurante ITQ</span>
+        <img
+          src="/logos/Logo_navbar.png"
+          alt="Restaurante ITQ"
+          width="220"
+          height="48"
+        />
       </a>
       <a
         class="cart-link mobile-cart-link"
@@ -50,6 +54,7 @@
       <div class="nav-links">
         <a routerLink="/" (click)="cerrarMenu()">Inicio</a>
         <a routerLink="/carta" (click)="cerrarMenu()">Carta</a>
+        <a routerLink="/informacion" (click)="cerrarMenu()">Información</a>
         @if (esPersonal) {
           <a routerLink="/pedido" (click)="cerrarMenu()">Pedidos</a>
         }

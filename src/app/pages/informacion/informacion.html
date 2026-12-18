@@ -1,0 +1,87 @@
+<main class="information-page">
+  <section class="information-hero" aria-labelledby="information-title">
+    <div class="information-hero-copy">
+      <p class="eyebrow">Una mesa ecuatoriana</p>
+      <h1 id="information-title">Historia, sabor y hospitalidad</h1>
+      <p>
+        Restaurante ITQ nace alrededor de una idea sencilla: cocinar productos y recetas cercanas
+        para crear momentos que se recuerdan en compañía.
+      </p>
+      <a class="information-action" routerLink="/carta">Descubre la carta</a>
+    </div>
+    <figure class="information-emblem">
+      <img
+        src="/logos/Logo_principal.png"
+        alt="Emblema de Restaurante ITQ"
+        width="360"
+        height="360"
+      />
+    </figure>
+  </section>
+
+  <section class="story-section" aria-labelledby="story-title">
+    <div class="story-copy">
+      <p class="eyebrow">Nuestro concepto</p>
+      <h2 id="story-title">Tradición abierta al encuentro</h2>
+      <p>
+        Nuestra cocina propone sabores de Ecuador con una presentación contemporánea. Cada plato
+        busca honrar la cercanía de sus ingredientes y el carácter cálido de una mesa compartida.
+      </p>
+    </div>
+    <div class="story-details">
+      <article>
+        <span aria-hidden="true">01</span>
+        <h3>Sabores de cercanía</h3>
+        <p>Una carta pensada para compartir, descubrir y volver.</p>
+      </article>
+      <article>
+        <span aria-hidden="true">02</span>
+        <h3>Hospitalidad sincera</h3>
+        <p>Un servicio atento, sencillo y cómodo en cada visita.</p>
+      </article>
+      <article>
+        <span aria-hidden="true">03</span>
+        <h3>Identidad ITQ</h3>
+        <p>Una propuesta gastronómica que conecta con nuestra comunidad.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="visit-section" aria-labelledby="visit-title">
+    <div class="visit-map">
+      <iframe
+        [src]="mapa"
+        title="Mapa de ubicación de Restaurante ITQ en Quito"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+    <div class="visit-copy">
+      <p class="eyebrow">Ven a la mesa</p>
+      <h2 id="visit-title">Visítanos en Quito</h2>
+      <dl>
+        <div>
+          <dt>Ubicación</dt>
+          <dd>{{ restaurante.ubicacion }}</dd>
+        </div>
+        <div>
+          <dt>Horario</dt>
+          <dd>{{ restaurante.horarios }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono y WhatsApp</dt>
+          <dd><a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">+{{ restaurante.telefono }}</a></dd>
+        </div>
+        <div>
+          <dt>Correo</dt>
+          <dd><a [href]="'mailto:' + restaurante.correo">{{ restaurante.correo }}</a></dd>
+        </div>
+      </dl>
+      <nav class="information-social" aria-label="Redes sociales de Restaurante ITQ">
+        <a [href]="restaurante.redes.instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a [href]="restaurante.redes.facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a [href]="restaurante.redes.tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </nav>
+    </div>
+  </section>
+</main>

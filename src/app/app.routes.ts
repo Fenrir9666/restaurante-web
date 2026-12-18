@@ -26,6 +26,11 @@ const SoloAdmin = {
 export const routes: Routes = [
   // Página principal.
   { path: '', component: Inicio },
+  {
+    path: 'informacion',
+    loadComponent: () =>
+      import('./pages/informacion/informacion').then((module) => module.Informacion),
+  },
 
   // Formulario para iniciar sesión.
   { path: 'login', component: Login },

@@ -1,19 +1,47 @@
 <footer class="site-footer">
+  <div class="footer-decoration" aria-hidden="true">
+    <svg viewBox="0 0 220 130" role="presentation">
+      <path class="footer-leaf" d="M52 117C48 78 65 42 101 17c5 34-8 66-49 100Z" />
+      <path class="footer-leaf footer-leaf-small" d="M111 119c1-33 17-58 48-77 1 29-12 55-48 77Z" />
+      <path class="footer-corn" d="M31 118c14-25 34-42 57-50-5 23-24 42-57 50Z" />
+      <circle cx="43" cy="104" r="3" />
+      <circle cx="53" cy="94" r="3" />
+      <circle cx="63" cy="85" r="3" />
+      <circle cx="74" cy="78" r="3" />
+    </svg>
+  </div>
   <div class="footer-grid">
-    <div>
-      <p class="footer-brand">{{ restaurante.nombre }}</p>
+    <div class="footer-brand-block">
+      <img
+        src="/logos/Logo_principal.png"
+        alt="Restaurante ITQ"
+        width="240"
+        height="240"
+      />
       <p>Cocina ecuatoriana para compartir.</p>
     </div>
-    <nav aria-label="Enlaces del pie de página">
-      <a routerLink="/carta">Carta</a>
-      <a routerLink="/mis-pedidos">Mis pedidos</a>
-      <a routerLink="/registro">Registrarse</a>
-    </nav>
-    <address>
-      <strong>{{ restaurante.ubicacion }}</strong>
-      <span>{{ restaurante.horarios }}</span>
-      <a [href]="'mailto:' + restaurante.correo">{{ restaurante.correo }}</a>
-    </address>
+    <div class="footer-links">
+      <p class="footer-heading">Explorar</p>
+      <nav aria-label="Enlaces del pie de página">
+        <a routerLink="/carta">Carta</a>
+        <a routerLink="/informacion">Información</a>
+        <a routerLink="/mis-pedidos">Mis pedidos</a>
+        <a routerLink="/registro">Registrarse</a>
+      </nav>
+    </div>
+    <div class="footer-contact">
+      <p class="footer-heading">Visítanos</p>
+      <address>
+        <strong>{{ restaurante.ubicacion }}</strong>
+        <span>{{ restaurante.horarios }}</span>
+        <a [href]="'mailto:' + restaurante.correo">{{ restaurante.correo }}</a>
+      </address>
+      <div class="footer-social" aria-label="Redes sociales">
+        <a [href]="restaurante.redes.instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a [href]="restaurante.redes.facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a [href]="restaurante.redes.tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
   </div>
   <p class="footer-copy">© {{ year }} {{ restaurante.nombre }}. Todos los derechos reservados.</p>
 </footer>

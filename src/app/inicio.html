@@ -8,6 +8,14 @@
         (error)="usarImagenAlternativa($event)"
       />
       <div class="hero-scrim" aria-hidden="true"></div>
+      <img
+        class="hero-brand"
+        src="/logos/Logo_navbar.png"
+        alt=""
+        aria-hidden="true"
+        width="220"
+        height="48"
+      />
       <article
         class="hero-panel"
         role="group"
@@ -86,6 +94,23 @@
   } @else if (error()) {
     <p class="home-state home-error" role="alert">{{ error() }}</p>
   }
+
+  <section class="restaurant-story" aria-labelledby="restaurant-story-title">
+    <div class="story-mark" aria-hidden="true">
+      <span>ITQ</span>
+    </div>
+    <div class="story-copy">
+      <p class="eyebrow">Cocina ecuatoriana contemporánea</p>
+      <h2 id="restaurant-story-title">Sabor cercano, mesa generosa.</h2>
+    </div>
+    <div class="story-description">
+      <p>
+        Ingredientes reconocibles, recetas hechas con calma y una hospitalidad que invita a
+        compartir. Así pensamos cada plato de Restaurante ITQ.
+      </p>
+      <a routerLink="/informacion">Conoce nuestra historia <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 
   <section class="featured-section" aria-labelledby="featured-title">
     <header class="section-heading">

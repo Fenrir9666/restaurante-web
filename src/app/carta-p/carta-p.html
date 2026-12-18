@@ -23,6 +23,27 @@
     </div>
   }
 
+  <nav class="category-navigation" aria-label="Navegación rápida por categorías">
+    <button
+      type="button"
+      [class.active]="categoria() === ''"
+      [attr.aria-current]="categoria() === '' ? 'true' : null"
+      (click)="seleccionarCategoria('')"
+    >
+      Todas
+    </button>
+    @for (item of categorias(); track item.id) {
+      <button
+        type="button"
+        [class.active]="categoria() === item.nombre"
+        [attr.aria-current]="categoria() === item.nombre ? 'true' : null"
+        (click)="seleccionarCategoria(item.nombre)"
+      >
+        {{ item.nombre }}
+      </button>
+    }
+  </nav>
+
   <section class="menu-filters" aria-label="Buscar y filtrar platos">
     <label>
       <span>Buscar plato o descripción</span>

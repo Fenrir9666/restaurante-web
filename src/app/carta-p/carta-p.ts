@@ -76,6 +76,10 @@ export class CartaP {
         : '/confirmar-pedido',
   );
 
+  seleccionarCategoria(nombre: string): void {
+    this.categoria.set(nombre);
+  }
+
   cargarPlatos(): void {
     this.errorPlatos.set('');
     this.cargandoPlatos.set(true);

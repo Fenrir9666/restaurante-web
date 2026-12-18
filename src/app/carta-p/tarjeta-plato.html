@@ -1,5 +1,8 @@
 <article class="menu-item">
   <a class="menu-item-image-link" [routerLink]="['/platos', plato().id]">
+    @if (!plato().disponible) {
+      <span class="availability-badge">Agotado</span>
+    }
     <img
       class="menu-item-image"
       [src]="plato().imagenUrl || imagenAlternativa"
@@ -19,10 +22,11 @@
     <button
       type="button"
       class="menu-add"
+      [disabled]="!plato().disponible"
       [attr.aria-label]="'Agregar ' + plato().nombre + ' al carrito'"
       (click)="agregar.emit(plato())"
     >
-      Agregar
+      {{ plato().disponible ? 'Agregar al pedido' : 'No disponible' }}
     </button>
   </div>
 </article>
