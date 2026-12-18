@@ -376,3 +376,38 @@
     background: rgb(255 255 255 / 96%);
   }
 }
+
+.operational-panel a,
+.operational-panel a:visited {
+  color: #0f3a2e;
+}
+
+.operational-panel a:hover,
+.operational-panel a:focus-visible,
+.operational-panel a.is-active {
+  background: #f1dfaa;
+  color: #6f5518;
+  box-shadow: inset 3px 0 0 var(--color-maiz);
+}
+
+@media (max-width: 980px) {
+  .mobile-cart-link {
+    display: inline-flex !important;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    color: #fff;
+  }
+
+  .mobile-cart-link svg {
+    display: block !important;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    stroke: #fff;
+    visibility: visible;
+  }
+}

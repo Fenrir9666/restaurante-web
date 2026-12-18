@@ -76,21 +76,21 @@
               aria-label="Opciones operativas y administrativas"
             >
               <p>Área de trabajo</p>
-              <a routerLink="/pedido" (click)="cerrarMenu()">Pedidos</a>
+              <a routerLink="/pedido" routerLinkActive="is-active" (click)="cerrarMenu()">Pedidos</a>
               @if (esAdministrador) {
                 <span class="operational-divider" aria-hidden="true"></span>
                 <p>Administración</p>
-                <a routerLink="/admin/platos" (click)="cerrarMenu()">Administrar platos</a>
-                <a routerLink="/admin/mesas" (click)="cerrarMenu()">Mesas y códigos QR</a>
-                <a routerLink="/categorias" (click)="cerrarMenu()">Categorías</a>
-                <a routerLink="/admin/usuarios" (click)="cerrarMenu()">Usuarios</a>
-                <a routerLink="/reporte" (click)="cerrarMenu()">Reporte</a>
+                <a routerLink="/admin/platos" routerLinkActive="is-active" (click)="cerrarMenu()">Administrar platos</a>
+                <a routerLink="/admin/mesas" routerLinkActive="is-active" (click)="cerrarMenu()">Mesas y códigos QR</a>
+                <a routerLink="/categorias" routerLinkActive="is-active" (click)="cerrarMenu()">Categorías</a>
+                <a routerLink="/admin/usuarios" routerLinkActive="is-active" (click)="cerrarMenu()">Usuarios</a>
+                <a routerLink="/reporte" routerLinkActive="is-active" (click)="cerrarMenu()">Reporte</a>
               }
               @if (tieneRol(['Mesero', 'Administrador'])) {
-                <a routerLink="/mesero" (click)="cerrarMenu()">Mesero</a>
+                <a routerLink="/mesero" routerLinkActive="is-active" (click)="cerrarMenu()">Mesero</a>
               }
               @if (tieneRol(['Cocina', 'Administrador'])) {
-                <a routerLink="/cocina" (click)="cerrarMenu()">Cocina</a>
+                <a routerLink="/cocina" routerLinkActive="is-active" (click)="cerrarMenu()">Cocina</a>
               }
             </div>
           </div>
